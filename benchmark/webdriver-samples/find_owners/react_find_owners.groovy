@@ -19,9 +19,6 @@ def filterInput = WDS.browser.findElement(By.cssSelector("input[name='filter']")
 filterInput.clear()
 filterInput.sendKeys("es")
 
-// 3. click button with text "Find Owner"
-WDS.browser.findElement(By.xpath("//button[text()='Find Owner']")).click()
-
 // 4. verify table size is 2 (wait for React fetch + re-render)
 wait.until({ d ->
     try {
