@@ -9,7 +9,7 @@ def ownerId = WDS.vars.get('OWNER_ID')
 def port = WDS.vars.get('HTMLFLOW_PORT') ?: '8081'
 
 // 1. Load the owner details page (full page load)
-WDS.browser.get("http://localhost:${port}/owners/" + ownerId)
+WDS.browser.get("http://127.0.0.1:${port}/owners/" + ownerId)
 wait.until({ d ->
     try {
         d.findElement(By.cssSelector("h2")).isDisplayed()
@@ -17,13 +17,7 @@ wait.until({ d ->
 })
 
 // 2. Click "Add New Pet" button to trigger SSE GET that patches the form into the DOM
-wait.until({ d ->
-    try {
-        def btn = d.findElement(By.xpath("//button[contains(., 'Add New Pet')]"))
-        btn.click()
-        return true
-    } catch (e) { return false }
-})
+WDS.browser.findElement(By.xpath("//button[contains(., 'Add New Pet')]")).click()
 wait.until({ d ->
     try {
         d.findElement(By.cssSelector("#input-name-new")).isDisplayed()
@@ -68,6 +62,6 @@ wait.until({ d ->
     } catch (e) { false }
 })
 
-WDS.sampleResult.setResponseData("Pet created via full roundtrip: " + petName)
+WDS.sampleResult.setResponseData("Pet created: " + petName)
 WDS.sampleResult.setDataType(org.apache.jmeter.samplers.SampleResult.TEXT)
 WDS.sampleResult.setSuccessful(true)

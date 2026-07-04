@@ -119,6 +119,7 @@ class OwnerController(val owners: OwnerRepository, val visits: VisitRepository) 
             pet.visits = visits.findByPetId(pet.id!!)
         }
         model.addAttribute(owner)
+        model.addAttribute("pets", owner.getPets().sortedByDescending { it.id }.take(10))
         return "owners/ownerDetails"
     }
 

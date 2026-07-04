@@ -6,17 +6,17 @@ import java.time.Duration
 def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
 def petName = 'Fluffy-' + System.currentTimeMillis()
 def ownerId = WDS.vars.get('OWNER_ID')
-def port = WDS.vars.get('REACT_CLIENT_PORT') ?: '4444'
+def port = WDS.vars.get('THYMELEAF_PORT') ?: '8080'
 
-// 1. Load owner details page (full page load)
-WDS.browser.get("http://localhost:${port}/owners/" + ownerId)
+// 1. Load the owner details page (full page load)
+WDS.browser.get("http://127.0.0.1:${port}/owners/" + ownerId)
 wait.until({ d ->
     try {
         d.findElement(By.xpath("//h2[text()='Owner Information']")).isDisplayed()
     } catch (e) { false }
 })
 
-// 2. Click "Add New Pet" link to navigate to the form (React Router)
+// 2. Click "Add New Pet" link to navigate to the form (full page load)
 WDS.browser.findElement(By.xpath("//a[contains(normalize-space(), 'Add New Pet')]")).click()
 wait.until({ d ->
     try {
@@ -29,23 +29,22 @@ def nameInput = WDS.browser.findElement(By.cssSelector("input[name='name']"))
 nameInput.clear()
 nameInput.sendKeys(petName)
 
-def birthDateInput = WDS.browser.findElement(By.xpath("//label[text()='Birth date']/following::div[1]//input"))
+def birthDateInput = WDS.browser.findElement(By.cssSelector("input[name='birthDate']"))
 birthDateInput.clear()
 birthDateInput.sendKeys('2020-01-15')
 
-def typeSelect = new Select(WDS.browser.findElement(By.cssSelector("select[name='typeId']")))
-typeSelect.selectByValue('2')
+def typeSelect = new Select(WDS.browser.findElement(By.cssSelector("select[name='type']")))
+typeSelect.selectByValue('cat')
 
-// 4. Submit form via button click
-WDS.browser.executeScript("arguments[0].click()",
-    WDS.browser.findElement(By.cssSelector("button[type='submit']")))
+// 4. Submit form via submit button click (waits for navigation)
+WDS.browser.findElement(By.cssSelector("button[type='submit']")).click()
 
-// 5. Wait for client-side redirect (React router)
+// 5. Wait for redirect to owner details page (full page reload)
 wait.until({ d ->
     !d.getCurrentUrl().contains('/pets/new')
 })
 
-// 6. Wait for new pet name in DOM
+// 6. Wait for the new pet name to appear in a <dd> on the owner details page
 wait.until({ d ->
     try {
         d.findElement(By.xpath("//dd[text()='" + petName + "']")).isDisplayed()

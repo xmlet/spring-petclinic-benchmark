@@ -35,7 +35,7 @@ export default ({owner}: { owner: IOwner }) => (
     <h2>Pets and Visits</h2>
     <table className='table table-striped'>
       <tbody>
-        {owner.pets.map(pet => (
+        {owner.pets.slice().sort((a: { id: number }, b: { id: number }) => b.id - a.id).slice(0, 10).map(pet => (
           <tr key={pet.id}>
             <td style={{ 'verticalAlign': 'top' }}>
               <dl className='dl-horizontal'>

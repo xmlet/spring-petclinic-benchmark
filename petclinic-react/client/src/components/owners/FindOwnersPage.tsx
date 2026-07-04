@@ -1,11 +1,10 @@
 import * as React from 'react';
 
-import { IRouter, Link } from 'react-router';
+import { Link } from 'react-router';
 import { IOwner, IRouterContext } from '../../types';
 import { url } from '../../util';
 
 import OwnersTable from './OwnersTable';
-
 
 interface IFindOwnersPageProps {
   location: HistoryModule.Location;
@@ -20,8 +19,12 @@ const getFilterFromLocation = (location) => {
   return location.query ? (location.query as any).lastName : null;
 };
 
+const DEBOUNCE_MS = 200;
+
 export default class FindOwnersPage extends React.Component<IFindOwnersPageProps, IFindOwnersPageState> {
   context: IRouterContext;
+  debounceTimer: number | null = null;
+  abortController: AbortController | null = null;
 
   static contextTypes = {
     router: React.PropTypes.object.isRequired
@@ -29,67 +32,104 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
 
   constructor(props) {
     super(props);
+
     this.onFilterChange = this.onFilterChange.bind(this);
-    this.submitSearchForm = this.submitSearchForm.bind(this);
 
     this.state = {
-      filter: getFilterFromLocation(props.location)
+      filter: getFilterFromLocation(props.location),
+      owners: []
     };
   }
 
   componentDidMount() {
     const { filter } = this.state;
+
     if (typeof filter === 'string') {
-      // only load data on mount (initialy) if filter is specified
-      // i.e. lastName query param in uri was set
       this.fetchData(filter);
     }
   }
 
   componentWillReceiveProps(nextProps: IFindOwnersPageProps) {
-    const { location } = nextProps;
+    const filter = getFilterFromLocation(nextProps.location);
 
-    // read the filter from uri
-    const filter = getFilterFromLocation(location);
-
-    // set state
     this.setState({ filter });
-
-    // load data according to filter
     this.fetchData(filter);
   }
 
+  componentWillUnmount() {
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+    }
+
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+  }
+
   onFilterChange(event) {
-    this.setState({
-      filter: event.target.value as string
-    });
+    const filter = event.target.value as string;
+
+    // Update the textbox immediately
+    this.setState({ filter });
+
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+    }
+
+    this.debounceTimer = window.setTimeout(() => {
+      this.debounceTimer = null;
+
+      this.context.router.replace({
+        pathname: '/owners/list',
+        query: {
+          lastName: filter || ''
+        }
+      });
+    }, DEBOUNCE_MS);
   }
 
-  /**
-   * Invoked when the submit button was pressed.
-   * 
-   * This method updates the URL with the entered lastName. The change of the URL
-   * leads to new properties and thus results in rerending
-   */
-  submitSearchForm() {
-    const { filter } = this.state;
-
-    this.context.router.push({
-      pathname: '/owners/list',
-      query: { 'lastName': filter || '' }
-    });
-  }
-
-  /** 
-   * Actually loads data from the server
-   */
   fetchData(filter: string) {
     const query = filter ? encodeURIComponent(filter) : '';
-    const requestUrl = url('api/owners?lastName=' + query);
+    const requestUrl = url(`api/owners?lastName=${query}`);
 
-    fetch(requestUrl)
-      .then(response => response.json())
-      .then(owners => { this.setState({ owners }); });
+    // Cancel previous request
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+
+    this.abortController = new AbortController();
+
+    fetch(requestUrl, {
+      signal: this.abortController.signal
+    })
+      .then(response => {
+        if (response.status === 404) {
+          return [];
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        return response.json();
+      })
+      .then(owners => {
+        this.abortController = null;
+        this.setState({ owners });
+      })
+      .catch(error => {
+        if (error.name === 'AbortError') {
+          return;
+        }
+
+        this.abortController = null;
+
+        console.error('Failed to fetch owners:', error);
+
+        this.setState({
+          owners: []
+        });
+      });
   }
 
   render() {
@@ -99,27 +139,31 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
       <span>
         <section>
           <h2>Find Owners</h2>
-
           <form className='form-horizontal' action='javascript:void(0)'>
             <div className='form-group'>
               <div className='control-group' id='lastName'>
-                <label className='col-sm-2 control-label'>Last name </label>
+                <label className='col-sm-2 control-label'>
+                  Last name
+                </label>
                 <div className='col-sm-10'>
-                  <input className='form-control' name='filter' value={filter || ''} onChange={this.onFilterChange} size={30} maxLength={80} />
-                  { /* <span className='help-inline'><form:errors path='*'/></span> TODO */}
+                  <input
+                    className='form-control'
+                    name='filter'
+                    value={filter || ''}
+                    onChange={this.onFilterChange}
+                    size={30}
+                    maxLength={80}
+                  />
                 </div>
-              </div>
-            </div>
-            <div className='form-group'>
-              <div className='col-sm-offset-2 col-sm-10'>
-                <button type='button' onClick={this.submitSearchForm} className='btn btn-default'>Find Owner</button>
               </div>
             </div>
           </form>
         </section>
         <OwnersTable owners={owners} />
-        <Link className='btn btn-default' to='/owners/new'> Add Owner</Link>
+        <Link className='btn btn-default' to='/owners/new'>
+          Add Owner
+        </Link>
       </span>
     );
   }
-};
+}
