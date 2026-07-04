@@ -16,8 +16,8 @@ source "$SCRIPT_DIR/../lib/common.sh"
 OWNER_ID=1
 TEST_THREADS=1
 TEST_LOOPS=250
-WARMUP_LOOPS=10
-OUTPUT_DIR="../results"
+WARMUP_LOOPS=25
+OUTPUT_DIR="$(cd "$SCRIPT_DIR/../results" && pwd)"
 
 # ========================================
 # Pre-flight checks
@@ -33,7 +33,7 @@ if ! command -v google-chrome &> /dev/null && ! command -v chromium-browser &> /
 fi
 
 # ========================================
-# Warm-up Phase
+# Single invocation with per-group warmup+bench
 # ========================================
 if [ -z "$REPORT_DIR" ]; then
     TS="${TIMESTAMP:-$(date +"%Y%m%d_%H%M%S")}"
@@ -45,29 +45,17 @@ HTML_DIR="$REPORT_DIR/report"
 
 mkdir -p "$REPORT_DIR"
 
-print_info "Running warm-up ($WARMUP_LOOPS iterations)..."
-
-WARMUP_LOG="$REPORT_DIR/warmup.log"
-jmeter -n -t petclinic_create_pet_webdriver.jmx \
+TOTAL_LOOPS=$((WARMUP_LOOPS + TEST_LOOPS))
+print_info "Running benchmark (${TEST_LOOPS} iterations + ${WARMUP_LOOPS} warmup = ${TOTAL_LOOPS} total)..."
+# Set jmeter.logfile via JVM_ARGS so log4j2 uses it before -j is processed,
+# preventing stray jmeter.log in CWD and home directory.
+JVM_ARGS="-Djmeter.logfile=$LOG_FILE" \
+jmeter -n -t "$SCRIPT_DIR/petclinic_create_pet_webdriver.jmx" \
     -Jjmeter.reportgenerator.enabled=false \
     -JOWNER_ID=$OWNER_ID \
     -JTEST_THREADS=$TEST_THREADS \
-    -JTEST_LOOPS=$WARMUP_LOOPS \
-    -l /dev/null \
-    -j "$WARMUP_LOG" \
-    2>&1 | tee -a "$WARMUP_LOG"
-
-print_info "Warm-up complete."
-
-# ========================================
-# Main Benchmark
-# ========================================
-print_info "Running benchmark..."
-jmeter -n -t petclinic_create_pet_webdriver.jmx \
-    -Jjmeter.reportgenerator.enabled=true \
-    -JOWNER_ID=$OWNER_ID \
-    -JTEST_THREADS=$TEST_THREADS \
-    -JTEST_LOOPS=$TEST_LOOPS \
+    -JTEST_LOOPS=$TOTAL_LOOPS \
+    -JWARMUP_LOOPS=$WARMUP_LOOPS \
     -l "$RESULTS_FILE" \
     -j "$LOG_FILE" \
     2>&1 | tee -a "$LOG_FILE"
@@ -75,8 +63,11 @@ jmeter -n -t petclinic_create_pet_webdriver.jmx \
 if [ -s "$RESULTS_FILE" ] && [ "$(wc -l < "$RESULTS_FILE")" -gt 1 ]; then
     print_info "Generating HTML report..."
     mkdir -p "$HTML_DIR"
-    jmeter -g "$RESULTS_FILE" -o "$HTML_DIR" 2>&1 | tee -a "$LOG_FILE"
+    JVM_ARGS="-Djmeter.logfile=$LOG_FILE" jmeter -g "$RESULTS_FILE" -o "$HTML_DIR" 2>&1 | tee -a "$LOG_FILE"
     print_info "HTML Report: $HTML_DIR/index.html"
 fi
+
+# Clean up stray jmeter.log files from previous runs (pre-fix)
+rm -f "$SCRIPT_DIR/jmeter.log" "$HOME/jmeter.log"
 
 print_info "Done. Results: $REPORT_DIR"

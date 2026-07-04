@@ -148,8 +148,8 @@ class PetController(
     @PatchMapping(Routes.PET_EDIT, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     @ResponseStatus(HttpStatus.OK)
     fun processUpdate(
+        @PathVariable("ownerId") ownerId: Int,
         @PathVariable("petId") petId: Int,
-        owner: Owner,
         @RequestBody datastarBody: String,
     ): StreamingResponseBody =
         StreamingResponseBody { stream ->
@@ -158,6 +158,7 @@ class PetController(
             val jsonObject = json.parseToJsonElement(datastarBody).jsonObject
             val pet = jsonToPet(jsonObject, petId.toString(), pets)
             pet.id = petId
+            val owner = owners.findById(ownerId) ?: throw IllegalArgumentException("Owner $ownerId not found")
             val errors = BeanPropertyBindingResult(pet, "pet")
             PetValidator().validate(pet, errors)
             if (StringUtils.hasLength(pet.name) && pet.isNew && owner.getPet(pet.name!!, true) != null) {

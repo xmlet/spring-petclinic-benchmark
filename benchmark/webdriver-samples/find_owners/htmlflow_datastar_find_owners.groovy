@@ -3,11 +3,11 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
 def port = WDS.vars.get('HTMLFLOW_PORT') ?: '8081'
 
 // 1. Load the owners page (full page load)
-WDS.browser.get("http://localhost:${port}/owners")
+WDS.browser.get("http://127.0.0.1:${port}/owners")
 wait.until({ d ->
     try {
         def heading = d.findElement(By.xpath("//h2[contains(., 'Owners')]"))

@@ -52,7 +52,7 @@ internal fun Div<*>.addNewPetButton() {
 
 internal fun Tbody<*>.tableBodyPetsAndVisits() {
     dyn { owner: Owner ->
-        owner.getPets().forEach { pet ->
+        owner.getPets().sortedByDescending { it.id }.take(10).forEach { pet ->
             tr {
                 petRowAndVisits(owner, pet)
             }

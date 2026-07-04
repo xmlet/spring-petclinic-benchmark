@@ -1,6 +1,6 @@
 # Spring PetClinic Benchmark
 
-Compares the performance of three web architectural patterns using the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) sample application. Each implementation runs the same **Create Pet** operation, measured end-to-end with JMeter and Selenium WebDriver.
+Compares the performance of three web architectural patterns using the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) sample application. Each implementation runs **Initial Load**, **Create Pet**, and **Find Owners** operations, measured end-to-end with JMeter and Selenium WebDriver.
 
 | Implementation | Port | Pattern |
 |---|---|---|
@@ -56,9 +56,11 @@ Services are started automatically, benchmark runs, then everything shuts down.
 
 The benchmark runs three test types per implementation:
 
-1. **Initial Load** — Selenium opens a real browser and waits for page to load. Measures first loading performance.
-2. **Create Pet** — Selenium opens a real browser, fills the pet creation form, submits, and waits for the DOM to update. Measures end-to-end user-perceived performance.
-3. **Find Owners** — Selenium opens a real browser, fills the search form, submits, and waits for the results table. Measures end-to-end search performance.
+1. **Initial Load** — Selenium navigates to the owner details page and waits for the heading. Measures cold page load with full bundle/HTML download.
+2. **Create Pet** — Selenium opens the owner page, fills the pet creation form, submits, and waits for the DOM to update. Measures end-to-end user-perceived performance.
+3. **Find Owners** — Selenium opens the search form, fills it, submits, and waits for the results table. Measures end-to-end search performance.
+
+Network bytes are captured from Chrome's CDP performance log (`Network.responseReceived.encodedDataLength` for received, `requestWillBeSent.postData` for sent, `eventSourceMessageReceived.data` for SSE streaming). This requires Selenium 4.45+ with `selenium-devtools-v149` when running Chrome 149.
 
 ### Configuration
 
@@ -66,7 +68,7 @@ Edit the variables at the top of `benchmark/jmeter/run-jmeter.sh`:
 
 ```bash
 TEST_THREADS=1                # concurrent browsers
-TEST_LOOPS=250                # test loops per thread
+TEST_LOOPS=50                 # test loops per thread
 WARMUP_LOOPS=10               # warm-up iterations (discarded from results)
 ```
 
@@ -85,9 +87,9 @@ Optionally simulate a realistic wide-area network with:
 ```
 These require sudo.
 
-Uses `iptables` to mark HTTP traffic to/from ports 8080-8082 and 4444 with a firewall mark, then `tc` (Traffic Control) `netem` on the loopback interface routes marked packets through a delay/loss qdisc. Chromedriver traffic (random ephemeral ports) is unmarked and bypasses the constraint.
+Uses `tc` (Traffic Control) `flower` filters with an IFB (Intermediate Functional Block) redirect to match TCP traffic to/from ports 8080-8082 and 4444, applying `netem` delay/loss/rate constraints. The `clsact` qdisc on `lo` captures both egress and ingress traffic via `mirred` redirect into `ifb0`, where `netem` runs. This approach handles both IPv4 and IPv6 and is more reliable than u32 filters on loopback.
 
-Default parameters: **600ms delay ±100ms jitter, 5% packet loss** — configured in `benchmark/tc/setup-tc.sh` (arguments: `DELAY`, `JITTER`, `LOSS`).
+Default parameters: **600ms delay ±100ms jitter, 5% packet loss, 256kbit rate** — configured in `benchmark/tc/setup-tc.sh` (arguments: `DELAY`, `JITTER`, `LOSS`, `RATE`).
 
 Teardown with `benchmark/tc/teardown-tc.sh` (also runs automatically on Ctrl+C).
 
@@ -153,13 +155,13 @@ Uses `network_mode: "host"` so all containers share the host network. This avoid
 │   │   ├── petclinic_create_pet_webdriver.jmx
 │   │   └── run-jmeter.sh
 │   ├── webdriver-samples/
-│   │   ├── initial_load/
-│   │   └── create_pet/
+│   │   ├── create_pet/
+│   │   └── find_owners/
 │   ├── lib/
 │   │   └── common.sh                      # Shared functions (wait_for, colors, print helpers)
 │   ├── tc/
-│   │   ├── setup-tc.sh                    # iptables + tc network constraint setup
-│   │   └── teardown-tc.sh                 # network constraint teardown
+│   │   ├── setup-tc.sh                    # tc flower + ifb + netem network constraint setup
+│   │   └── teardown-tc.sh                 # tc network constraint teardown
 │   ├── build-all.sh
 │   └── run-benchmark.sh                   # Entry point (--docker / --local / --tc)
 ```

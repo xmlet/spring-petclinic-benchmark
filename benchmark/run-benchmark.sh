@@ -4,7 +4,7 @@
 # Usage:
 #   ./run-benchmark.sh --docker          Run via Docker containers
 #   ./run-benchmark.sh --local           Run locally (default)
-#   ./run-benchmark.sh --docker --tc     Run with network constraints (iptables + tc on lo)
+#   ./run-benchmark.sh --docker --tc     Run with network constraints (tc on lo via ifb redirect)
 #   ./run-benchmark.sh --local --tc      Run with network constraints (local mode, needs root/sudo)
 
 set -eo pipefail
@@ -32,11 +32,11 @@ done
 MODE="${MODE:-local}"
 
 # ========================================
-# tc helpers (iptables + tc fw on lo, needs sudo)
+# tc helpers (tc on lo via ifb redirect, needs sudo)
 # ========================================
 tc_setup() {
     if [ "$TC_ENABLED" = true ]; then
-        print_info "Setting up iptables + tc network constraints on lo..."
+        print_info "Setting up tc network constraints on lo..."
         if [ "$EUID" -eq 0 ]; then
             bash "$SCRIPT_DIR/tc/setup-tc.sh"
         else
@@ -54,6 +54,27 @@ tc_teardown() {
             sudo bash "$SCRIPT_DIR/tc/teardown-tc.sh"
         fi
     fi
+}
+
+verify_tc_effect() {
+    if [ "$TC_ENABLED" != true ]; then
+        return 0
+    fi
+
+    local min_seconds="${TC_MIN_TOTAL_SECONDS:-0.15}"
+    local elapsed
+
+    print_info "Verifying tc effect with localhost curl..."
+    elapsed="$(curl -w '%{time_total}' -o /dev/null -s http://127.0.0.1:8080/owners)"
+    print_info "Loopback curl time: ${elapsed}s"
+
+    if awk -v elapsed="$elapsed" -v min="$min_seconds" 'BEGIN { exit !(elapsed >= min) }'; then
+        return 0
+    fi
+
+    print_error "tc validation failed: expected curl to take at least ${min_seconds}s, got ${elapsed}s"
+    print_error "Check benchmark/tc/setup-tc.sh and tc filter counters before running the benchmark."
+    exit 1
 }
 
 # ========================================
@@ -90,6 +111,8 @@ run_docker() {
 
     print_info "Starting all services via Docker..."
     docker compose up -d
+    wait_for_all_services
+    verify_tc_effect
 
     print_info "Following JMeter output (Ctrl+C to stop)..."
     docker compose logs -f jmeter || true
@@ -134,6 +157,17 @@ stop_servers() {
     for pid in "${PIDS[@]}"; do
         kill "$pid" 2>/dev/null || true
     done
+    # Kill any stragglers by process name or port
+    for pid in $(pgrep -f "PetClinicApplicationKt|springframework.samples.petclinic" 2>/dev/null); do
+        kill "$pid" 2>/dev/null || true
+    done
+    for port in 8080 8081 8082 4444; do
+        local pids
+        pids=$(lsof -ti :"$port" 2>/dev/null) || true
+        if [ -n "$pids" ]; then
+            kill -9 $pids 2>/dev/null || true
+        fi
+    done
     wait 2>/dev/null || true
     print_info "All services stopped."
 }
@@ -145,6 +179,16 @@ run_local() {
     export REPORT_DIR="$SCRIPT_DIR/results/report_${TIMESTAMP}"
     mkdir -p "$REPORT_DIR/server_logs"
 
+    # Kill any lingering processes on petclinic ports to ensure fresh databases
+    for port in 8080 8081 8082 4444; do
+        local pids
+        pids=$(lsof -ti :"$port" 2>/dev/null) || true
+        if [ -n "$pids" ]; then
+            print_warn "Killing process(es) on port $port: $pids"
+            kill -9 $pids 2>/dev/null || true
+        fi
+    done
+
     cleanup() {
         stop_servers
         tc_teardown
@@ -153,6 +197,7 @@ run_local() {
 
     start_servers
     wait_for_all_services
+    verify_tc_effect
 
     print_info "Running benchmark..."
     if ! ./jmeter/run-jmeter.sh; then

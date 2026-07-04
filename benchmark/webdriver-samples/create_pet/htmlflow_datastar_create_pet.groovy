@@ -3,13 +3,13 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
 def petName = 'Fluffy-' + System.currentTimeMillis()
 def ownerId = WDS.vars.get('OWNER_ID')
 def port = WDS.vars.get('HTMLFLOW_PORT') ?: '8081'
 
 // 1. Load the owner details page (full page load)
-WDS.browser.get("http://localhost:${port}/owners/" + ownerId)
+WDS.browser.get("http://127.0.0.1:${port}/owners/" + ownerId)
 wait.until({ d ->
     try {
         d.findElement(By.cssSelector("h2")).isDisplayed()

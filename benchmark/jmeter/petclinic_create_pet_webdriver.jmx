@@ -111,7 +111,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - Thymeleaf WebDriver" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
@@ -196,7 +210,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - Thymeleaf Find Owners" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
@@ -283,7 +311,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - HtmlFlow-DataStar WebDriver" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
@@ -368,7 +410,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - HtmlFlow-DataStar Find Owners" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
@@ -455,7 +511,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - React" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
@@ -540,7 +610,21 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
           <stringProp name="WebDriverSampler.parameters"></stringProp>
           <stringProp name="WebDriverSampler.language">groovy</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler>
-        <hashTree/>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Discard Warmup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
+if (vars.getIteration() <= warmup) {
+    if (vars.getIteration() % 5 == 1) {
+        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    }
+    prev.setIgnore()
+}]]></stringProp>
+          </JSR223PostProcessor>
+        </hashTree>
         <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report - React Find Owners" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
