@@ -126,51 +126,6 @@ run_docker() {
 # ========================================
 # Local mode
 # ========================================
-PIDS=()
-
-start_servers() {
-    LOG_DIR="$REPORT_DIR/server_logs"
-
-    print_info "Starting petclinic-thymeleaf on port 8080..."
-    "$SCRIPT_DIR/../petclinic-thymeleaf/gradlew" -p "$SCRIPT_DIR/../petclinic-thymeleaf" bootRun --no-daemon > "$LOG_DIR/thymeleaf.log" 2>&1 &
-    PIDS+=($!)
-
-    print_info "Starting petclinic-htmlflow-datastar on port 8081..."
-    "$SCRIPT_DIR/../petclinic-htmlflow-datastar/gradlew" -p "$SCRIPT_DIR/../petclinic-htmlflow-datastar" bootRun --args='--server.port=8081' --no-daemon > "$LOG_DIR/htmlflow-datastar.log" 2>&1 &
-    PIDS+=($!)
-
-    print_info "Starting petclinic-react backend on port 8082..."
-    cd "$SCRIPT_DIR/../petclinic-react"
-    ./mvnw spring-boot:run -Dspring-boot.run.arguments='--server.port=8082' > "$LOG_DIR/react-backend.log" 2>&1 &
-    PIDS+=($!)
-    cd "$SCRIPT_DIR"
-
-    print_info "Starting petclinic-react frontend on port 4444..."
-    cd "$SCRIPT_DIR/../petclinic-react/client"
-    PORT=4444 npm start > "$LOG_DIR/react-frontend.log" 2>&1 &
-    PIDS+=($!)
-    cd "$SCRIPT_DIR"
-}
-
-stop_servers() {
-    print_info "Shutting down all services..."
-    for pid in "${PIDS[@]}"; do
-        kill "$pid" 2>/dev/null || true
-    done
-    # Kill any stragglers by process name or port
-    for pid in $(pgrep -f "PetClinicApplicationKt|springframework.samples.petclinic" 2>/dev/null); do
-        kill "$pid" 2>/dev/null || true
-    done
-    for port in 8080 8081 8082 4444; do
-        local pids
-        pids=$(lsof -ti :"$port" 2>/dev/null) || true
-        if [ -n "$pids" ]; then
-            kill -9 $pids 2>/dev/null || true
-        fi
-    done
-    wait 2>/dev/null || true
-    print_info "All services stopped."
-}
 
 run_local() {
     tc_setup
@@ -179,24 +134,13 @@ run_local() {
     export REPORT_DIR="$SCRIPT_DIR/results/report_${TIMESTAMP}"
     mkdir -p "$REPORT_DIR/server_logs"
 
-    # Kill any lingering processes on petclinic ports to ensure fresh databases
-    for port in 8080 8081 8082 4444; do
-        local pids
-        pids=$(lsof -ti :"$port" 2>/dev/null) || true
-        if [ -n "$pids" ]; then
-            print_warn "Killing process(es) on port $port: $pids"
-            kill -9 $pids 2>/dev/null || true
-        fi
-    done
-
     cleanup() {
-        stop_servers
+        bash "$SCRIPT_DIR/stop-all.sh"
         tc_teardown
     }
     trap cleanup EXIT SIGINT SIGTERM
 
-    start_servers
-    wait_for_all_services
+    bash "$SCRIPT_DIR/start-all.sh" --log-dir "$REPORT_DIR/server_logs"
     verify_tc_effect
 
     print_info "Running benchmark..."
