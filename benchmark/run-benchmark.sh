@@ -96,7 +96,6 @@ run() {
         }
         print_info "Starting server containers for: $(display_impls)..."
         docker compose up -d "${SERVICES[@]}"
-        wait_for_services "${selected_impls[@]}"
         echo ""
         print_info "Services are running. To run the benchmark manually:"
         echo "  docker compose up -d jmeter"
@@ -126,7 +125,6 @@ run() {
 
         print_info "Starting services for: ${selected_impls[*]}..."
         docker compose up -d "${SERVICES[@]}"
-        wait_for_services "${selected_impls[@]}"
 
         print_info "Starting jmeter..."
         docker compose up -d jmeter

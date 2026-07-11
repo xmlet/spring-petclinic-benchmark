@@ -111,7 +111,7 @@ The JMeter container entrypoint (`entrypoint-jmeter.sh`) waits for all selected 
     ├── run-benchmark.sh                   # Entry point
     ├── docker-compose.yml                 # Service definitions
     ├── lib/
-    │   └── common.sh                      # Colors, print helpers, TCP health checks
+    │   └── common.sh                      # Colors, print helpers
     ├── jmeter/
     │   ├── run-jmeter.sh                  # JMeter execution wrapper
     │   └── petclinic_benchmark.jmx  # JMeter test plan
