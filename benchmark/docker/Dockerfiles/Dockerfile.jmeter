@@ -8,22 +8,30 @@ ENV PATH=$JMETER_HOME/bin:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget ca-certificates unzip \
     openjdk-17-jre-headless \
+    && arch="$(dpkg --print-architecture)" \
+    && case "$arch" in \
+        amd64) CHROME_DEB_ARCH=amd64; CHROMEDRIVER_ARCH=linux64; CHROMEDRIVER_DIR=chromedriver-linux64 ;; \
+        arm64) CHROME_DEB_ARCH=arm64; CHROMEDRIVER_ARCH=linux-arm64; CHROMEDRIVER_DIR=chromedriver-linux-arm64 ;; \
+        *) echo "Unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac \
     && CHROME_VERSION="149.0.7827.200-1" \
-    && wget -q "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_amd64.deb" \
+    && wget -q "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_${CHROME_DEB_ARCH}.deb" \
        -O /tmp/google-chrome-stable.deb \
     && dpkg -i /tmp/google-chrome-stable.deb || true \
     && apt-get install -f -y --no-install-recommends \
     && rm /tmp/google-chrome-stable.deb \
-    && CHROME_VERSION=$(google-chrome --version | grep -oP '\d+\.\d+\.\d+\.\d+') \
-    && wget -q "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip" \
+    && CHROME_BIN=/usr/bin/google-chrome \
+    && CHROMEDRIVER_BIN=/usr/bin/chromedriver \
+    && CHROME_VERSION=$($CHROME_BIN --version | grep -oP '\d+\.\d+\.\d+\.\d+') \
+    && wget -q "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/${CHROMEDRIVER_ARCH}/chromedriver-${CHROMEDRIVER_ARCH}.zip" \
        -O /tmp/chromedriver.zip \
     && unzip -q /tmp/chromedriver.zip -d /tmp/ \
-    && mv /tmp/chromedriver-linux64/chromedriver /usr/bin/chromedriver \
-    && chmod +x /usr/bin/chromedriver \
+    && mv "/tmp/${CHROMEDRIVER_DIR}/chromedriver" "$CHROMEDRIVER_BIN" \
+    && chmod +x "$CHROMEDRIVER_BIN" \
     && rm -rf /tmp/chromedriver* \
-    && rm -rf /var/lib/apt/lists/* \
-    && google-chrome --version \
-    && chromedriver --version
+    && "$CHROME_BIN" --version \
+    && "$CHROMEDRIVER_BIN" --version \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install JMeter, plugin manager, and WebDriver plugin
 RUN wget -q https://dlcdn.apache.org/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz \
