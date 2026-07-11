@@ -13,6 +13,17 @@ print_info() { echo -e "${GREEN}[INFO]${NC} $1"; }
 print_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 print_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 
+# Return the host name to use for readiness checks.
+# Host scripts should probe localhost; containers should probe peer services by name.
+check_host_for() {
+    local service=$1
+    if [ -f /.dockerenv ] || [ "${IN_DOCKER:-false}" = "true" ]; then
+        echo "$service"
+    else
+        echo "localhost"
+    fi
+}
+
 # Wait for a TCP port to be open.
 # Usage: wait_for <host> <port> <name> [timeout_seconds]
 wait_for() {
@@ -43,10 +54,10 @@ wait_for_services() {
     local pids=()
     for impl in "${impls[@]}"; do
         case $impl in
-            thymeleaf) wait_for localhost 8080 "Petclinic-Thymeleaf" 300 & pids+=($!) ;;
-            htmlflow-datastar)  wait_for localhost 8081 "Petclinic-HtmlFlow-DataStar" 300 & pids+=($!) ;;
-            react)     wait_for localhost 8082 "Petclinic-React-Backend" 300 & pids+=($!)
-                       wait_for localhost 4444 "Petclinic-React-Frontend" 300 & pids+=($!) ;;
+            thymeleaf) wait_for "$(check_host_for petclinic-thymeleaf)" 8080 "Petclinic-Thymeleaf" 300 & pids+=($!) ;;
+            htmlflow-datastar)  wait_for "$(check_host_for petclinic-htmlflow-datastar)" 8081 "Petclinic-HtmlFlow-DataStar" 300 & pids+=($!) ;;
+            react)     wait_for "$(check_host_for petclinic-react-backend)" 8082 "Petclinic-React-Backend" 300 & pids+=($!)
+                       wait_for "$(check_host_for petclinic-react-frontend)" 4444 "Petclinic-React-Frontend" 300 & pids+=($!) ;;
         esac
     done
     local fail=0
