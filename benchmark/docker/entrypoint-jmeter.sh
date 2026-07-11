@@ -41,10 +41,10 @@ wait_for_services() {
     local pids=()
     for impl in "${impls[@]}"; do
         case $impl in
-            thymeleaf) wait_for petclinic-thymeleaf 8080 "Petclinic-Thymeleaf" 300 & pids+=($!) ;;
-            htmlflow-datastar)  wait_for petclinic-htmlflow-datastar 8081 "Petclinic-HtmlFlow-DataStar" 300 & pids+=($!) ;;
-            react)     wait_for petclinic-react-backend 8082 "Petclinic-React-Backend" 300 & pids+=($!)
-                       wait_for petclinic-react-frontend 4444 "Petclinic-React-Frontend" 300 & pids+=($!) ;;
+            thymeleaf) wait_for localhost 8080 "Petclinic-Thymeleaf" 300 & pids+=($!) ;;
+            htmlflow-datastar)  wait_for localhost 8081 "Petclinic-HtmlFlow-DataStar" 300 & pids+=($!) ;;
+            react)     wait_for localhost 8082 "Petclinic-React-Backend" 300 & pids+=($!)
+                       wait_for localhost 4444 "Petclinic-React-Frontend" 300 & pids+=($!) ;;
         esac
     done
     local fail=0

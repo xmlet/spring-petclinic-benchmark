@@ -84,7 +84,7 @@ Results are saved to `benchmark/results/report_YYYYMMDD_HHMMSS/`:
 
 ## Docker Architecture
 
-All services use `network_mode: "host"` — containers share the host network. The browser (inside the JMeter container) accesses servers via `localhost`, and the React frontend API calls reach the backend without proxy configuration.
+All services use `network_mode: "host"` — containers share the host network. The browser inside the JMeter container accesses servers via `localhost`, and the React frontend API calls reach the backend without proxy configuration.
 
 | Container | Base Image | Build | Port |
 |---|---|---|---|
@@ -96,7 +96,7 @@ All services use `network_mode: "host"` — containers share the host network. T
 
 ### JMeter Container
 
-The JMeter container entrypoint (`entrypoint-jmeter.sh`) waits for all selected services to be reachable (via `/dev/tcp` health checks in `common.sh`), then delegates to `jmeter/run-jmeter.sh`. The test plan (`petclinic_benchmark.jmx`) contains separate thread groups per implementation and test type, gated by `IfController` conditions based on the `IMPLS` and `TESTS` JMeter properties.
+The JMeter container entrypoint (`entrypoint-jmeter.sh`) waits for all selected services to be reachable (via `/dev/tcp` health checks in the entrypoint itself), then delegates to `jmeter/run-jmeter.sh`. The test plan (`petclinic_benchmark.jmx`) contains separate thread groups per implementation and test type, gated by `IfController` conditions based on the `IMPLS` and `TESTS` JMeter properties.
 
 ## Project Structure
 

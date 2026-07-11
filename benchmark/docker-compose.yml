@@ -3,29 +3,25 @@ services:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.thymeleaf
-    ports:
-      - "8080:8080"
+    network_mode: host
 
   petclinic-htmlflow-datastar:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.htmlflow-datastar
-    ports:
-      - "8081:8081"
+    network_mode: host
 
   petclinic-react-backend:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.react-backend
-    ports:
-      - "8082:8082"
+    network_mode: host
 
   petclinic-react-frontend:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.react-frontend
-    ports:
-      - "4444:4444"
+    network_mode: host
     environment:
       PORT: 4444
 
@@ -33,6 +29,7 @@ services:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.jmeter
+    network_mode: host
     volumes:
       - jmeter-results:/benchmark/results
     environment:
