@@ -1,6 +1,7 @@
 FROM node:20-bookworm
 WORKDIR /app/client
+COPY petclinic-react/client/package*.json ./
+RUN npm ci --legacy-peer-deps
 COPY petclinic-react/client/ .
-RUN npm install --legacy-peer-deps
 ENV PORT=4444
-CMD ["npm", "start"]
+ENTRYPOINT ["npm", "start"]

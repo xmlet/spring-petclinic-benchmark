@@ -3,7 +3,7 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(10))
 def petName = 'Fluffy-' + System.currentTimeMillis()
 def ownerId = WDS.vars.get('OWNER_ID')
 def port = WDS.vars.get('REACT_CLIENT_PORT') ?: '4444'
@@ -34,7 +34,7 @@ birthDateInput.clear()
 birthDateInput.sendKeys('2020-01-15')
 
 def typeSelect = new Select(WDS.browser.findElement(By.cssSelector("select[name='typeId']")))
-typeSelect.selectByValue('2')  // 2 = "cat" in Spring PetClinic PetType list
+typeSelect.selectByValue('2')
 
 // 4. Submit form via button click
 WDS.browser.executeScript("arguments[0].click()",

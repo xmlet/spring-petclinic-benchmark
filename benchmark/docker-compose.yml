@@ -30,15 +30,12 @@ services:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.jmeter
     network_mode: "host"
-    depends_on:
-      - petclinic-thymeleaf
-      - petclinic-htmlflow-datastar
-      - petclinic-react-backend
-      - petclinic-react-frontend
     volumes:
       - jmeter-results:/benchmark/results
     environment:
       TIMESTAMP: ${TIMESTAMP}
+      IMPLS: ${IMPLS_STR:-thymeleaf htmlflow-datastar react}
+      TESTS: ${TESTS}
     restart: "no"
 
 volumes:

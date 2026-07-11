@@ -3,7 +3,7 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(10))
 def port = WDS.vars.get('REACT_CLIENT_PORT') ?: '4444'
 
 // 1. Load the find owners page (full page load)
@@ -19,7 +19,7 @@ def filterInput = WDS.browser.findElement(By.cssSelector("input[name='filter']")
 filterInput.clear()
 filterInput.sendKeys("es")
 
-// 4. verify table size is 2 (wait for React fetch + re-render)
+// 4. verify table size is 2
 wait.until({ d ->
     try {
         def rows = d.findElements(By.cssSelector("table.table-striped tbody tr"))

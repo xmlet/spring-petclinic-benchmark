@@ -3,7 +3,7 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(10))
 def petName = 'Fluffy-' + System.currentTimeMillis()
 def ownerId = WDS.vars.get('OWNER_ID')
 def port = WDS.vars.get('HTMLFLOW_PORT') ?: '8081'
@@ -16,7 +16,7 @@ wait.until({ d ->
     } catch (e) { false }
 })
 
-// 2. Click "Add New Pet" button to trigger SSE GET that patches the form into the DOM
+// 2. Click "Add New Pet" button
 WDS.browser.findElement(By.xpath("//button[contains(., 'Add New Pet')]")).click()
 wait.until({ d ->
     try {
@@ -36,18 +36,17 @@ birthDateInput.sendKeys('2020-01-15')
 def typeSelect = new Select(WDS.browser.findElement(By.cssSelector("select[name='type']")))
 typeSelect.selectByValue('cat')
 
-// 4. Submit form via button click (triggers DataStar v1 data-on:click -> SSE POST)
-// Wait for save button to be enabled (_fetching indicator overlay gone)
+// 4. Submit form via button click
 wait.until({ d ->
     try {
         d.findElement(By.cssSelector("#save-pet:not([disabled])")).isDisplayed()
     } catch (e) { false }
 })
-// Use JS click to bypass headless Chrome compositing artifacts
+
 WDS.browser.executeScript("arguments[0].click()",
     WDS.browser.findElement(By.cssSelector("#save-pet")))
 
-// 5. Wait for the form to be removed (SSE response replaced #pets-add with pet row)
+// 5. Wait for the form to be removed
 wait.until({ d ->
     try {
         d.findElement(By.cssSelector("#pets-add")).isDisplayed()
@@ -55,7 +54,7 @@ wait.until({ d ->
     } catch (e) { true }
 })
 
-// 6. Wait for the new pet name to appear in a <dd> (verifies pet was rendered correctly)
+// 6. Wait for the new pet name to appear in a <dd>
 wait.until({ d ->
     try {
         d.findElement(By.xpath("//dd[contains(., '" + petName + "')]")).isDisplayed()

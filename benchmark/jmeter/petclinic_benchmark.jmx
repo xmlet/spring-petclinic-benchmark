@@ -41,17 +41,17 @@ Each implementation has 2 test types:
           </elementProp>
           <elementProp name="THYMELEAF_PORT" elementType="Argument">
             <stringProp name="Argument.name">THYMELEAF_PORT</stringProp>
-            <stringProp name="Argument.value">8080</stringProp>
+            <stringProp name="Argument.value">${__P(THYMELEAF_PORT, 8080)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
           <elementProp name="HTMLFLOW_PORT" elementType="Argument">
             <stringProp name="Argument.name">HTMLFLOW_PORT</stringProp>
-            <stringProp name="Argument.value">8081</stringProp>
+            <stringProp name="Argument.value">${__P(HTMLFLOW_PORT, 8081)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
           <elementProp name="REACT_CLIENT_PORT" elementType="Argument">
             <stringProp name="Argument.name">REACT_CLIENT_PORT</stringProp>
-            <stringProp name="Argument.value">4444</stringProp>
+            <stringProp name="Argument.value">${__P(REACT_CLIENT_PORT, 4444)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
         </collectionProp>
@@ -59,8 +59,6 @@ Each implementation has 2 test types:
       <stringProp name="TestPlan.user_define_classpath"></stringProp>
     </TestPlan>
     <hashTree>
-
-
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-Thymeleaf (MPA) - WebDriver Create Pet" enabled="true">
         <stringProp name="TestPlan.comments">Create pet: load page, fill form, submit, wait for redirect</stringProp>
         <boolProp name="ThreadGroup.delayedStart">true</boolProp>
@@ -74,6 +72,12 @@ Each implementation has 2 test types:
         </elementProp>
       </ThreadGroup>
       <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run Thymeleaf CP" enabled="true">
+          <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("thymeleaf")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("cp")))}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">false</boolProp>
+        </IfController>
+        <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
           <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
@@ -100,10 +104,6 @@ Each implementation has 2 test types:
           <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
-        </ConstantTimer>
-        <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Create Pet" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/create_pet/thymeleaf_create_pet.groovy'))
@@ -119,8 +119,9 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
-        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
+        println("[INFO] Warmup: iteration " + iter + "/" + warmup)
     }
     prev.setIgnore()
 }]]></stringProp>
@@ -160,6 +161,7 @@ if (vars.getIteration() <= warmup) {
         </ResultCollector>
         <hashTree/>
       </hashTree>
+      </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-Thymeleaf (MPA) - WebDriver Find Owners" enabled="true">
         <stringProp name="TestPlan.comments">Find owners: load search form, type last name, submit, verify table</stringProp>
         <boolProp name="ThreadGroup.delayedStart">true</boolProp>
@@ -173,6 +175,12 @@ if (vars.getIteration() <= warmup) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run Thymeleaf FO" enabled="true">
+          <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("thymeleaf")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("fo")))}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">false</boolProp>
+        </IfController>
+        <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
           <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
@@ -199,10 +207,6 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
-        </ConstantTimer>
-        <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Find Owners" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/find_owners/thymeleaf_find_owners.groovy'))
@@ -218,8 +222,9 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
-        println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
+        println("[INFO] Warmup: iteration " + iter + "/" + warmup)
     }
     prev.setIgnore()
 }]]></stringProp>
@@ -259,7 +264,7 @@ if (vars.getIteration() <= warmup) {
         </ResultCollector>
         <hashTree/>
       </hashTree>
-
+      </hashTree>
 
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-HtmlFlow-DataStar (Hypermedia+SSE) - WebDriver Create Pet" enabled="true">
         <stringProp name="TestPlan.comments">Create pet: load form via SSE, fill, POST, wait for DOM update via SSE patch</stringProp>
@@ -274,8 +279,14 @@ if (vars.getIteration() <= warmup) {
         </elementProp>
       </ThreadGroup>
             <hashTree>
-              <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-                <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+              <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run HtmlFlow CP" enabled="true">
+                <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("htmlflow-datastar")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("cp")))}</stringProp>
+                <boolProp name="IfController.evaluateAll">false</boolProp>
+                <boolProp name="IfController.useExpression">false</boolProp>
+                </IfController>
+                <hashTree>
+                <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
+                  <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
                 <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
                 <boolProp name="WebDriverConfig.headless">true</boolProp>
                 <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
@@ -300,10 +311,6 @@ if (vars.getIteration() <= warmup) {
                 <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
               </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
               <hashTree/>
-              <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-                <stringProp name="ConstantTimer.delay">500</stringProp>
-              </ConstantTimer>
-              <hashTree/>
               <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Create Pet" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/create_pet/htmlflow_datastar_create_pet.groovy'))
@@ -319,7 +326,8 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
         println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
     }
     prev.setIgnore()
@@ -360,6 +368,7 @@ if (vars.getIteration() <= warmup) {
         </ResultCollector>
         <hashTree/>
       </hashTree>
+      </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-HtmlFlow-DataStar (Hypermedia+SSE) - WebDriver Find Owners" enabled="true">
         <stringProp name="TestPlan.comments">Find owners: load page, fill search, wait for SSE patch, verify table</stringProp>
         <boolProp name="ThreadGroup.delayedStart">true</boolProp>
@@ -373,6 +382,12 @@ if (vars.getIteration() <= warmup) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run HtmlFlow FO" enabled="true">
+          <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("htmlflow-datastar")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("fo")))}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">false</boolProp>
+        </IfController>
+        <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
           <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
@@ -399,10 +414,6 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
-        </ConstantTimer>
-        <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Find Owners" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/find_owners/htmlflow_datastar_find_owners.groovy'))
@@ -418,7 +429,8 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
         println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
     }
     prev.setIgnore()
@@ -459,7 +471,7 @@ if (vars.getIteration() <= warmup) {
         </ResultCollector>
         <hashTree/>
       </hashTree>
-
+      </hashTree>
 
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-React (SPA) - WebDriver Create Pet" enabled="true">
         <stringProp name="TestPlan.comments">Create pet: load SPA, fill form, submit, wait for DOM update</stringProp>
@@ -474,6 +486,12 @@ if (vars.getIteration() <= warmup) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run React CP" enabled="true">
+          <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("react")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("cp")))}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">false</boolProp>
+        </IfController>
+        <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
           <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
@@ -500,10 +518,6 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
-        </ConstantTimer>
-        <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Create Pet" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/create_pet/react_create_pet.groovy'))
@@ -519,7 +533,8 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
         println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
     }
     prev.setIgnore()
@@ -560,6 +575,7 @@ if (vars.getIteration() <= warmup) {
         </ResultCollector>
         <hashTree/>
       </hashTree>
+      </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-React (SPA) - WebDriver Find Owners" enabled="true">
         <stringProp name="TestPlan.comments">Find owners: load SPA, fill form, submit, verify table content</stringProp>
         <boolProp name="ThreadGroup.delayedStart">true</boolProp>
@@ -573,6 +589,12 @@ if (vars.getIteration() <= warmup) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Run React FO" enabled="true">
+          <stringProp name="IfController.condition">${__groovy((props.get("IMPLS") == null || props.get("IMPLS").contains("react")) &amp;&amp; (props.get("TESTS") == null || props.get("TESTS").contains("fo")))}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">false</boolProp>
+        </IfController>
+        <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
           <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
@@ -599,10 +621,6 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time" enabled="true">
-          <stringProp name="ConstantTimer.delay">500</stringProp>
-        </ConstantTimer>
-        <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Find Owners" enabled="true">
           <stringProp name="WebDriverSampler.script"><![CDATA[
 new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_DIR') + '/find_owners/react_find_owners.groovy'))
@@ -618,7 +636,8 @@ new GroovyShell(new Binding([WDS: WDS])).evaluate(new File(WDS.vars.get('SCRIPT_
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script"><![CDATA[int warmup = Integer.parseInt(props.getProperty("WARMUP_LOOPS", "25"))
 if (vars.getIteration() <= warmup) {
-    if (vars.getIteration() % 5 == 1) {
+    int iter = vars.getIteration()
+    if (iter % 5 == 0 || iter == 1) {
         println("[INFO] Warmup: iteration " + vars.getIteration() + "/" + warmup)
     }
     prev.setIgnore()
@@ -658,6 +677,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="filename"></stringProp>
         </ResultCollector>
         <hashTree/>
+      </hashTree>
       </hashTree>
 
       <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">

@@ -2,10 +2,14 @@
 # Unified benchmark runner.
 #
 # Usage:
-#   ./run-benchmark.sh --docker          Run via Docker containers
-#   ./run-benchmark.sh --local           Run locally (default)
-#   ./run-benchmark.sh --docker --tc     Run with network constraints (tc on lo via ifb redirect)
-#   ./run-benchmark.sh --local --tc      Run with network constraints (local mode, needs root/sudo)
+#   ./run-benchmark.sh                                                 Run all implementations and tests
+#   ./run-benchmark.sh [implementation(s)]                             Specific implementations
+#   ./run-benchmark.sh --tests [cp|fo]                                 Specific test (all implementations)
+#   ./run-benchmark.sh [implementation] --tests [cp|fo]                Specific implementation and test
+#   ./run-benchmark.sh --manual                                        Start servers only (no auto-benchmark)
+#
+# Implementations: thymeleaf, htmlflow-datastar, react
+# Test types:       cp (create pet), fo (find owners)
 
 set -eo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,147 +20,125 @@ source "$SCRIPT_DIR/lib/common.sh"
 # ========================================
 # Parse arguments
 # ========================================
-MODE=""
-TC_ENABLED=false
+IMPLS=()
+TESTS=""
+
+MANUAL=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
-        --docker) MODE="docker"; shift ;;
-        --local) MODE="local"; shift ;;
-        --tc) TC_ENABLED=true; shift ;;
+        --manual) MANUAL=true; shift ;;
+        --tests|-t)
+            shift
+            case $1 in
+                cp|fo) TESTS="$1"; shift ;;
+                *) print_error "Invalid test: $1 (use cp or fo)"; exit 1 ;;
+            esac
+            ;;
+        thymeleaf|htmlflow-datastar|react)
+            IMPLS+=("$1")
+            shift ;;
         *) print_error "Unknown option: $1"; exit 1 ;;
     esac
 done
 
-# Default to local if no mode specified
-MODE="${MODE:-local}"
+if [ ${#IMPLS[@]} -eq 0 ]; then
+    IMPLS=(thymeleaf htmlflow-datastar react)
+fi
 
-# ========================================
-# tc helpers (tc on lo via ifb redirect, needs sudo)
-# ========================================
-tc_setup() {
-    if [ "$TC_ENABLED" = true ]; then
-        print_info "Setting up tc network constraints on lo..."
-        if [ "$EUID" -eq 0 ]; then
-            bash "$SCRIPT_DIR/tc/setup-tc.sh"
-        else
-            sudo bash "$SCRIPT_DIR/tc/setup-tc.sh"
-        fi
-    fi
-}
-
-tc_teardown() {
-    if [ "$TC_ENABLED" = true ]; then
-        print_info "Removing network constraints..."
-        if [ "$EUID" -eq 0 ]; then
-            bash "$SCRIPT_DIR/tc/teardown-tc.sh"
-        else
-            sudo bash "$SCRIPT_DIR/tc/teardown-tc.sh"
-        fi
-    fi
-}
-
-verify_tc_effect() {
-    if [ "$TC_ENABLED" != true ]; then
-        return 0
-    fi
-
-    local min_seconds="${TC_MIN_TOTAL_SECONDS:-0.15}"
-    local elapsed
-
-    print_info "Verifying tc effect with localhost curl..."
-    elapsed="$(curl -w '%{time_total}' -o /dev/null -s http://127.0.0.1:8080/owners)"
-    print_info "Loopback curl time: ${elapsed}s"
-
-    if awk -v elapsed="$elapsed" -v min="$min_seconds" 'BEGIN { exit !(elapsed >= min) }'; then
-        return 0
-    fi
-
-    print_error "tc validation failed: expected curl to take at least ${min_seconds}s, got ${elapsed}s"
-    print_error "Check benchmark/tc/setup-tc.sh and tc filter counters before running the benchmark."
-    exit 1
+# Map impl names to Docker service names
+impl_to_services() {
+    case $1 in
+        thymeleaf) echo "petclinic-thymeleaf" ;;
+        htmlflow-datastar)  echo "petclinic-htmlflow-datastar" ;;
+        react)     echo "petclinic-react-backend petclinic-react-frontend" ;;
+    esac
 }
 
 # ========================================
-# Docker mode
+# Runner
 # ========================================
-run_docker() {
-    tc_setup
-
+run() {
     TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
     export TIMESTAMP
+    local -ra selected_impls=("${IMPLS[@]}")
+    export IMPLS_STR="${IMPLS[*]}"
+    export TESTS
     REPORT_DIR="./results/report_${TIMESTAMP}"
 
     save_results() {
         mkdir -p "$REPORT_DIR/server_logs"
         print_info "Saving server logs..."
-        docker compose logs petclinic-thymeleaf > "$REPORT_DIR/server_logs/thymeleaf.log" 2>&1 || true
-        docker compose logs petclinic-htmlflow-datastar > "$REPORT_DIR/server_logs/htmlflow-datastar.log" 2>&1 || true
-        docker compose logs petclinic-react-backend > "$REPORT_DIR/server_logs/react-backend.log" 2>&1 || true
-        docker compose logs petclinic-react-frontend > "$REPORT_DIR/server_logs/react-frontend.log" 2>&1 || true
-
+        for impl in "${IMPLS[@]}"; do
+            docker compose logs $(impl_to_services "$impl") > "$REPORT_DIR/server_logs/${impl}.log" 2>&1 || true
+        done
         print_info "Extracting benchmark results..."
         docker compose cp jmeter:/benchmark/results/report_${TIMESTAMP}/. "$REPORT_DIR/" 2>/dev/null || true
     }
 
-    docker_cleanup() {
-        save_results
-        print_info "Cleaning up Docker containers..."
+    # Build service list from selected impls
+    SERVICES=()
+    for impl in "${selected_impls[@]}"; do
+        SERVICES+=($(impl_to_services "$impl"))
+    done
+
+    if [ "$MANUAL" = true ]; then
+        # Display user-friendly names in output
+        display_impls() {
+            local out=()
+            for i in "${selected_impls[@]}"; do
+                case $i in
+                    htmlflow-datastar) out+=("htmlflow-datastar") ;;
+                    thymeleaf|react) out+=("$i") ;;
+                esac
+            done
+            echo "${out[*]}"
+        }
+        print_info "Starting server containers for: $(display_impls)..."
+        docker compose up -d "${SERVICES[@]}"
+        wait_for_services "${selected_impls[@]}"
+        echo ""
+        print_info "Services are running. To run the benchmark manually:"
+        echo "  docker compose up -d jmeter"
+        echo "  docker compose logs -f jmeter"
+        echo ""
+        print_info "To stop all services when done:"
+        echo "  docker compose down -v"
+        echo ""
+        print_info "Server ports:"
+        for impl in "${selected_impls[@]}"; do
+            case $impl in
+                thymeleaf) echo "  http://127.0.0.1:8080" ;;
+                htmlflow-datastar)  echo "  http://127.0.0.1:8081" ;;
+                react)     echo "  http://127.0.0.1:8082 (backend)  http://127.0.0.1:4444 (frontend)" ;;
+            esac
+        done
+    else
+        cleanup() {
+            kill $(jobs -p) 2>/dev/null || true
+            print_info "Cleaning up Docker containers..."
+            docker compose down -v 2>/dev/null || true
+        }
+        trap cleanup EXIT
+        trap 'save_results; cleanup; exit 0' SIGINT SIGTERM
+
         docker compose down -v 2>/dev/null || true
-        tc_teardown
-    }
-    trap docker_cleanup EXIT SIGINT SIGTERM
 
-    docker compose down -v 2>/dev/null || true
+        print_info "Starting services for: ${selected_impls[*]}..."
+        docker compose up -d "${SERVICES[@]}"
+        wait_for_services "${selected_impls[@]}"
 
-    print_info "Starting all services via Docker..."
-    docker compose up -d
-    wait_for_all_services
-    verify_tc_effect
+        print_info "Starting jmeter..."
+        docker compose up -d jmeter
 
-    print_info "Following JMeter output (Ctrl+C to stop)..."
-    docker compose logs -f jmeter || true
+        print_info "Following JMeter output (Ctrl+C to stop)..."
+        docker compose logs -f jmeter || true
 
-    save_results
-    docker compose down -v
+        save_results
+        docker compose down -v
 
-    print_info "Done. Results in: $REPORT_DIR"
-}
-
-# ========================================
-# Local mode
-# ========================================
-
-run_local() {
-    tc_setup
-
-    TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-    export REPORT_DIR="$SCRIPT_DIR/results/report_${TIMESTAMP}"
-    mkdir -p "$REPORT_DIR/server_logs"
-
-    cleanup() {
-        bash "$SCRIPT_DIR/stop-all.sh"
-        tc_teardown
-    }
-    trap cleanup EXIT SIGINT SIGTERM
-
-    bash "$SCRIPT_DIR/start-all.sh" --log-dir "$REPORT_DIR/server_logs"
-    verify_tc_effect
-
-    print_info "Running benchmark..."
-    if ! ./jmeter/run-jmeter.sh; then
-        print_error "Benchmark failed. Check logs in $REPORT_DIR"
-        exit 1
+        print_info "Done. Results in: $REPORT_DIR"
     fi
-
-    print_info "Benchmark complete."
 }
 
-# ========================================
-# Main
-# ========================================
-case "$MODE" in
-    docker) run_docker ;;
-    local)  run_local ;;
-    *)      print_error "Invalid mode: $MODE"; exit 1 ;;
-esac
+run

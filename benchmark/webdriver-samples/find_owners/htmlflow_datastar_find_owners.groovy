@@ -3,7 +3,7 @@ import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
-def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100))
+def wait = new WebDriverWait(WDS.browser, Duration.ofSeconds(100), Duration.ofMillis(10))
 def port = WDS.vars.get('HTMLFLOW_PORT') ?: '8081'
 
 // 1. Load the owners page (full page load)
@@ -30,7 +30,7 @@ WDS.browser.executeScript("""
     arguments[0].dispatchEvent(new Event('input', {bubbles: true}));
 """, searchInput)
 
-// 4. verify table size is 2 (wait for DataStar SSE + patch)
+// 4. verify table size is 2
 wait.until({ d ->
     try {
         def rows = d.findElements(By.cssSelector("#owners tbody tr"))
