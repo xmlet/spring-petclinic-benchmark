@@ -101,7 +101,7 @@ Each implementation has 2 test types:
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Create Pet" enabled="true">
@@ -204,7 +204,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Find Owners" enabled="true">
@@ -308,7 +308,7 @@ if (vars.getIteration() <= warmup) {
                 <stringProp name="WebDriverConfig.socks_host"></stringProp>
                 <intProp name="WebDriverConfig.socks_port">0</intProp>
                 <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-                <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+                <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
               </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
               <hashTree/>
               <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Create Pet" enabled="true">
@@ -411,7 +411,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Find Owners" enabled="true">
@@ -515,7 +515,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Create Pet" enabled="true">
@@ -618,7 +618,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Find Owners" enabled="true">

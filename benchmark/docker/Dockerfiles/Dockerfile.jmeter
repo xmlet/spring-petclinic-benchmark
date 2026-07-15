@@ -4,33 +4,19 @@ ENV JMETER_VERSION=5.6.3
 ENV JMETER_HOME=/opt/apache-jmeter-${JMETER_VERSION}
 ENV PATH=$JMETER_HOME/bin:$PATH
 
-# Install base deps, Chrome 149 (matches selenium-devtools-v149), and ChromeDriver
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    wget ca-certificates unzip \
-    openjdk-17-jre-headless \
-    && arch="$(dpkg --print-architecture)" \
-    && case "$arch" in \
-        amd64) CHROME_DEB_ARCH=amd64; CHROMEDRIVER_ARCH=linux64; CHROMEDRIVER_DIR=chromedriver-linux64 ;; \
-        arm64) CHROME_DEB_ARCH=arm64; CHROMEDRIVER_ARCH=linux-arm64; CHROMEDRIVER_DIR=chromedriver-linux-arm64 ;; \
-        *) echo "Unsupported architecture: $arch" >&2; exit 1 ;; \
-    esac \
-    && CHROME_VERSION="149.0.7827.200-1" \
-    && wget -q "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_${CHROME_DEB_ARCH}.deb" \
-       -O /tmp/google-chrome-stable.deb \
-    && dpkg -i /tmp/google-chrome-stable.deb || true \
-    && apt-get install -f -y --no-install-recommends \
-    && rm /tmp/google-chrome-stable.deb \
-    && CHROME_BIN=/usr/bin/google-chrome \
-    && CHROMEDRIVER_BIN=/usr/bin/chromedriver \
-    && CHROME_VERSION=$($CHROME_BIN --version | grep -oP '\d+\.\d+\.\d+\.\d+') \
-    && wget -q "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/${CHROMEDRIVER_ARCH}/chromedriver-${CHROMEDRIVER_ARCH}.zip" \
-       -O /tmp/chromedriver.zip \
-    && unzip -q /tmp/chromedriver.zip -d /tmp/ \
-    && mv "/tmp/${CHROMEDRIVER_DIR}/chromedriver" "$CHROMEDRIVER_BIN" \
-    && chmod +x "$CHROMEDRIVER_BIN" \
-    && rm -rf /tmp/chromedriver* \
-    && "$CHROME_BIN" --version \
-    && "$CHROMEDRIVER_BIN" --version \
+ARG DEBIAN_SNAPSHOT=20260701T022643Z
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
+    && echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/ bookworm main" \
+       > /etc/apt/sources.list \
+    && echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}/ bookworm-security main" \
+       >> /etc/apt/sources.list \
+    && echo 'Acquire::Check-Valid-Until "false";' \
+       > /etc/apt/apt.conf.d/99snapshot \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+       wget ca-certificates \
+       openjdk-17-jre-headless \
+       chromium chromium-driver \
     && rm -rf /var/lib/apt/lists/*
 
 # Install JMeter, plugin manager, and WebDriver plugin
@@ -45,7 +31,7 @@ RUN wget -q https://dlcdn.apache.org/jmeter/binaries/apache-jmeter-${JMETER_VERS
        org.jmeterplugins.repository.PluginManagerCMDInstaller \
     && PluginsManagerCMD.sh install jpgc-webdriver
 
-# Pin Selenium to a matching version with devtools v149 for CDP Chrome performance logging.
+# Pin Selenium to a matching version with v149.
 ARG SELENIUM_VERSION=4.45.0
 RUN rm -f $JMETER_HOME/lib/selenium-*.jar && \
     for jar in selenium-api selenium-chrome-driver selenium-chromium-driver \
@@ -56,8 +42,7 @@ RUN rm -f $JMETER_HOME/lib/selenium-*.jar && \
            -O "$JMETER_HOME/lib/${jar}-${SELENIUM_VERSION}.jar"; \
     done && \
     wget -q "https://repo1.maven.org/maven2/org/seleniumhq/selenium/selenium-devtools-v149/${SELENIUM_VERSION}/selenium-devtools-v149-${SELENIUM_VERSION}.jar" \
-         -O "$JMETER_HOME/lib/selenium-devtools-v149-${SELENIUM_VERSION}.jar" && \
-    ls -1 $JMETER_HOME/lib/selenium-*.jar
+         -O "$JMETER_HOME/lib/selenium-devtools-v149-${SELENIUM_VERSION}.jar"
 
 WORKDIR /benchmark
 COPY benchmark/lib/ lib/
