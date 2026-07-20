@@ -18,6 +18,7 @@ import org.springframework.http.MediaType
 import org.springframework.samples.petclinic.owner.Owner
 import org.springframework.samples.petclinic.owner.OwnerRepository
 import org.springframework.samples.petclinic.views.owners.OwnersDetails
+import org.springframework.samples.petclinic.visit.VisitRepository
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.servlet.MockMvc
@@ -48,6 +49,9 @@ class PetControllerTest {
 
     @MockitoBean
     private lateinit var owners: OwnerRepository
+
+    @MockitoBean
+    private lateinit var visits: VisitRepository
 
     private lateinit var george: Owner
     private lateinit var hamsterType: PetType

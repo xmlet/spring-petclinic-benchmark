@@ -27,6 +27,7 @@ import org.springframework.samples.petclinic.owner.OwnerRepository
 import org.springframework.samples.petclinic.system.adapterResponse
 import org.springframework.samples.petclinic.system.jsonToPet
 import org.springframework.samples.petclinic.views.owners.OwnersDetails
+import org.springframework.samples.petclinic.visit.VisitRepository
 import org.springframework.stereotype.Controller
 import org.springframework.util.StringUtils
 import org.springframework.validation.BeanPropertyBindingResult
@@ -54,6 +55,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 class PetController(
     val pets: PetRepository,
     val owners: OwnerRepository,
+    val visits: VisitRepository,
     private val ownersDetails: OwnersDetails,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -171,6 +173,7 @@ class PetController(
                 ownerPet.name = pet.name
                 ownerPet.birthDate = pet.birthDate
                 ownerPet.type = pet.type
+                pet.visits = visits.findByPetId(pet.id!!).toMutableSet()
                 generator.patchElements(ownersDetails.petRow.render(pet))
                 generator.patchSignals(resetPetSignals(petId.toString()))
             }
@@ -185,6 +188,7 @@ class PetController(
             val response = adapterResponse(stream)
             val generator = ServerSentEventGenerator(response)
             val pet = pets.findById(petId)
+            pet.visits = visits.findByPetId(pet.id!!).toMutableSet()
             generator.patchElements(ownersDetails.petRow.render(pet))
             generator.patchSignals(resetPetSignals(petId.toString()))
             stream.flush()

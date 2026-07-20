@@ -116,6 +116,7 @@ class OwnerController(
         @PathVariable("ownerId") ownerId: Int,
     ): ResponseEntity<String> {
         val owner = this.owners.findById(ownerId)
+        owner.pets.forEach { pet -> pet.visits = visits.findByPetId(pet.id!!).toMutableSet() }
         return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(ownersDetails.view.render(owner))
     }
 
