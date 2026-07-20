@@ -22,7 +22,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.request
 import java.time.LocalDate
 
@@ -37,7 +36,7 @@ const val TEST_PET_ID = 1
 @ExtendWith(SpringExtension::class)
 @WebMvcTest(
     value = [(PetController::class)],
-    includeFilters = arrayOf(ComponentScan.Filter(value = [(PetTypeFormatter::class)], type = FilterType.ASSIGNABLE_TYPE)),
+    includeFilters = [ComponentScan.Filter(value = [(PetTypeFormatter::class)], type = FilterType.ASSIGNABLE_TYPE)],
 )
 @Import(OwnersDetails::class)
 class PetControllerTest {
@@ -49,9 +48,6 @@ class PetControllerTest {
 
     @MockitoBean
     private lateinit var owners: OwnerRepository
-
-    @Autowired
-    private lateinit var ownersDetails: OwnersDetails
 
     private lateinit var george: Owner
     private lateinit var hamsterType: PetType
@@ -85,7 +81,8 @@ class PetControllerTest {
     }
 
     private fun performAsync(request: org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder) {
-        mockMvc.perform(request)
+        mockMvc
+            .perform(request)
             .andExpect(request().asyncStarted())
             .andExpect(request().asyncResult(org.hamcrest.Matchers.anything()))
     }
@@ -219,7 +216,12 @@ class PetControllerTest {
 
     @Test
     fun testProcessUpdateFormDuplicatePetName() {
-        george.pets.add(Pet().apply { id = 2; name = "Max" })
+        george.pets.add(
+            Pet().apply {
+                id = 2
+                name = "Max"
+            },
+        )
 
         performAsync(
             patch("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID)

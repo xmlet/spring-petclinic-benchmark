@@ -5,10 +5,10 @@ import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Playwright
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import org.springframework.samples.petclinic.infrastructure.SpringBootApplicationServer
 import org.springframework.samples.petclinic.infrastructure.SpringBootServerExtension
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 

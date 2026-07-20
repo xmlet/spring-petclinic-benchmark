@@ -30,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional
  * @author Antoine Rey
  */
 interface VetRepository : Repository<Vet, Int> {
-
     /**
      * Retrieve all <code>Vet</code>s from the data store.
      *
@@ -39,5 +38,4 @@ interface VetRepository : Repository<Vet, Int> {
     @Transactional(readOnly = true)
     @Cacheable("vets")
     fun findAll(): Collection<Vet>
-
 }

@@ -10,4 +10,3 @@ data class OwnerEditSignal(
     val city: String = "",
     val telephone: String = "",
 )
-

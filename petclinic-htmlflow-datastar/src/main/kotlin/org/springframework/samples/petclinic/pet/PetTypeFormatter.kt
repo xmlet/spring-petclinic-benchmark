@@ -33,7 +33,7 @@ import java.util.Locale
  */
 @Component
 class PetTypeFormatter(
-    val pets: PetRepository
+    val pets: PetRepository,
 ) : Formatter<PetType> {
     override fun print(
         petType: PetType,

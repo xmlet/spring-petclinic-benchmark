@@ -9,8 +9,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-class VetRepositoryTest(@param:Autowired private val vets: VetRepository) {
-
+class VetRepositoryTest(
+    @param:Autowired private val vets: VetRepository,
+) {
     @Test
     fun shouldFindVets() {
         val vets = this.vets.findAll()
@@ -21,5 +22,4 @@ class VetRepositoryTest(@param:Autowired private val vets: VetRepository) {
         assertThat(vet.getSpecialties()[0].name).isEqualTo("dentistry")
         assertThat(vet.getSpecialties()[1].name).isEqualTo("surgery")
     }
-
 }

@@ -29,7 +29,6 @@ import org.springframework.samples.petclinic.model.BaseEntity
  * @author Antoine Rey
  */
 interface VisitRepository : Repository<Visit, Int> {
-
     /**
      * Save a `Visit` to the data store, either inserting or updating it.
      *
@@ -39,5 +38,4 @@ interface VisitRepository : Repository<Visit, Int> {
     fun save(visit: Visit)
 
     fun findByPetId(petId: Int): MutableSet<Visit>
-
 }

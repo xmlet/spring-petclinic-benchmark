@@ -23,7 +23,6 @@ import kotlinx.serialization.json.jsonObject
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.samples.petclinic.Routes
-import org.springframework.samples.petclinic.owner.Owner
 import org.springframework.samples.petclinic.owner.OwnerRepository
 import org.springframework.samples.petclinic.system.adapterResponse
 import org.springframework.samples.petclinic.system.jsonToPet
@@ -34,7 +33,6 @@ import org.springframework.validation.BeanPropertyBindingResult
 import org.springframework.web.bind.WebDataBinder
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.InitBinder
-import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -158,7 +156,7 @@ class PetController(
             val jsonObject = json.parseToJsonElement(datastarBody).jsonObject
             val pet = jsonToPet(jsonObject, petId.toString(), pets)
             pet.id = petId
-            val owner = owners.findById(ownerId) ?: throw IllegalArgumentException("Owner $ownerId not found")
+            val owner = owners.findById(ownerId)
             val errors = BeanPropertyBindingResult(pet, "pet")
             PetValidator().validate(pet, errors)
             if (StringUtils.hasLength(pet.name) && pet.isNew && owner.getPet(pet.name!!, true) != null) {

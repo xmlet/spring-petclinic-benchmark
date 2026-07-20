@@ -15,7 +15,6 @@
  */
 package org.springframework.samples.petclinic.owner
 
-
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.Repository
 import org.springframework.transaction.annotation.Transactional
@@ -31,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional
  * @author Antoine Rey
  */
 interface OwnerRepository : Repository<Owner, Int> {
-
     /**
      * Retrieve {@link Owner}s from the data store by last name, returning all owners
      * whose last name <i>starts</i> with the given name.

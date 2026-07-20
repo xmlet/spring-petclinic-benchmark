@@ -27,7 +27,7 @@ import org.xmlet.htmlapifaster.td
 import org.xmlet.htmlapifaster.th
 import org.xmlet.htmlapifaster.thead
 import org.xmlet.htmlapifaster.tr
-import org.xmlet.htmlflow.datastar.attributes.dataSignal
+import org.xmlet.htmlflow.datastar.attributes.dataSignals
 import java.time.LocalDate
 
 @Component
@@ -46,8 +46,11 @@ class CreateOrUpdateVisitForm {
         }
         form {
             attrClass("form-horizontal")
-            val dateSignal = dataSignal("date")
-            val descriptionSignal = dataSignal("description")
+            val (dateSignal, descriptionSignal) =
+                dataSignals(
+                    "date" to "",
+                    "description" to "",
+                )
             attrMethod(EnumMethodType.POST)
             dyn { pet: Pet ->
                 attrAction(Routes.visitNew(pet.owner!!.id, pet.id))

@@ -32,7 +32,6 @@ import org.xmlet.htmlapifaster.tbody
 import org.xmlet.htmlapifaster.td
 import org.xmlet.htmlapifaster.th
 import org.xmlet.htmlapifaster.tr
-import org.xmlet.htmlflow.datastar.Signal
 import org.xmlet.htmlflow.datastar.attributes.dataAttr
 import org.xmlet.htmlflow.datastar.attributes.dataIndicator
 import org.xmlet.htmlflow.datastar.attributes.dataOn
@@ -72,21 +71,13 @@ class OwnersDetails(
             }
         }
 
-    val defaultPetsTableView: HtmlView<Owner> =
-        view {
-            tbody {
-                attrId("pets-table-body")
-                tableBodyPetsAndVisits()
-            }
-        }
-
     val petAddView: HtmlView<Int> =
         view {
             tr {
                 attrId("pets-add")
                 td {
                     addAttr("valign", "top")
-                    petsInputs(pets, "-new")
+                    petsInputs(pets, "New")
                 }
                 td {
                     addAttr("valign", "top")
@@ -219,9 +210,9 @@ class OwnersDetails(
     private fun Tbody<*>.ownerEditTable() {
         tr {
             th { text("First Name") }
-            rowElementInput("first-name")
+            rowElementInput("firstName")
             th { text("Last Name") }
-            rowElementInput("last-name")
+            rowElementInput("lastName")
         }
         tr {
             th { text("Address") }
