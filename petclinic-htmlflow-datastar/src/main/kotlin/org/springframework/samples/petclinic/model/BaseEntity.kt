@@ -15,11 +15,11 @@
  */
 package org.springframework.samples.petclinic.model
 
-import java.io.Serializable
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
+import java.io.Serializable
 
 /**
  * Simple JavaBean domain object with an id property. Used as a base class for objects
@@ -31,12 +31,10 @@ import jakarta.persistence.MappedSuperclass
  */
 @MappedSuperclass
 open class BaseEntity : Serializable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     open var id: Int? = null
 
     val isNew: Boolean
         get() = this.id == null
-
 }

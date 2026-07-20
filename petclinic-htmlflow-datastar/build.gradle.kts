@@ -8,6 +8,7 @@ plugins {
     id("org.springframework.boot") version "4.0.4"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.google.cloud.tools.jib") version "3.5.3"
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
     kotlin("plugin.serialization") version kotlinVersion
@@ -71,7 +72,7 @@ dependencies {
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
     // HtmlFlow Datastar dependency
-    implementation("com.github.xmlet:htmlflow-datastar-core:1.1.0-alpha.1")
+    implementation("com.github.xmlet:htmlflow-datastar:1.0.0")
 
     // kotlinx.serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json")

@@ -1,12 +1,11 @@
 package org.springframework.samples.petclinic.model
 
-
+import jakarta.validation.Validator
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean
-import java.util.*
-import jakarta.validation.Validator
+import java.util.Locale
 
 /**
  * @author Michael Isvy
@@ -14,7 +13,6 @@ import jakarta.validation.Validator
  * (useful when upgrading to a new version of Hibernate Validator/ Bean Validation)
  */
 class ValidatorTests {
-
     private fun createValidator(): Validator {
         val localValidatorFactoryBean = LocalValidatorFactoryBean()
         localValidatorFactoryBean.afterPropertiesSet()
@@ -23,7 +21,6 @@ class ValidatorTests {
 
     @Test
     fun shouldNotValidateWhenFirstNameEmpty() {
-
         LocaleContextHolder.setLocale(Locale.ENGLISH)
         val person = Person()
         person.firstName = ""
@@ -37,5 +34,4 @@ class ValidatorTests {
         assertThat(violation.propertyPath.toString()).isEqualTo("firstName")
         assertThat(violation.message).isEqualTo("must not be empty")
     }
-
 }

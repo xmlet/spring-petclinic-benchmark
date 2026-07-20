@@ -24,4 +24,6 @@ import jakarta.xml.bind.annotation.XmlRootElement
  * @author Antoine Rey
  */
 @XmlRootElement
-data class Vets(var vetList: Collection<Vet>? = null)
+data class Vets(
+    var vetList: Collection<Vet>? = null,
+)

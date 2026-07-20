@@ -1,6 +1,5 @@
 package org.springframework.samples.petclinic.views
 
-import htmlflow.dyn
 import org.xmlet.htmlapifaster.Div
 import org.xmlet.htmlapifaster.h2
 import org.xmlet.htmlapifaster.img

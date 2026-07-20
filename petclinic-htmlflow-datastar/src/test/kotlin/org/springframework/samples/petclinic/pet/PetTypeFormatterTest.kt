@@ -1,17 +1,17 @@
 package org.springframework.samples.petclinic.pet
 
-
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.BDDMockito.given
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.BDDMockito.given
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.text.ParseException
-import java.util.*
+import java.util.ArrayList
+import java.util.Locale
 
 /**
  * Test class for [PetTypeFormatter]
@@ -61,17 +61,20 @@ class PetTypeFormatterTest {
      */
     private fun makePetTypes(): List<PetType> {
         val petTypes = ArrayList<PetType>()
-        petTypes.add(object : PetType() {
-            init {
-                name = "Dog"
-            }
-        })
-        petTypes.add(object : PetType() {
-            init {
-                name = "Bird"
-            }
-        })
+        petTypes.add(
+            object : PetType() {
+                init {
+                    name = "Dog"
+                }
+            },
+        )
+        petTypes.add(
+            object : PetType() {
+                init {
+                    name = "Bird"
+                }
+            },
+        )
         return petTypes
     }
-
 }

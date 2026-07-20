@@ -18,21 +18,21 @@ object SpringBootApplicationServer {
         if (applicationContext == null) {
             println("Starting Spring Boot application server for E2E tests...")
 
+            val availablePort = findAvailablePort()
+
             val app = SpringApplication(PetClinicApplication::class.java)
             app.setAdditionalProfiles("test")
 
-            // Find an available port
-            val availablePort = findAvailablePort()
-            app.setDefaultProperties(mapOf("server.port" to availablePort))
-
-            val context = app.run() as WebApplicationContext
+            val context = app.run("--server.port=$availablePort") as WebApplicationContext
             applicationContext = context
             port.set(availablePort)
 
             // Register shutdown hook
-            Runtime.getRuntime().addShutdownHook(Thread {
-                shutdown()
-            })
+            Runtime.getRuntime().addShutdownHook(
+                Thread {
+                    shutdown()
+                },
+            )
 
             println("Spring Boot application server started on port $availablePort")
         }
@@ -56,4 +56,3 @@ object SpringBootApplicationServer {
         return port
     }
 }
-

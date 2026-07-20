@@ -1,6 +1,5 @@
 package org.springframework.samples.petclinic.visit
 
-
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -12,9 +11,10 @@ import org.springframework.transaction.annotation.Transactional
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-class VisitRepositoryTest(@param:Autowired private val pets: PetRepository,
-                          @param:Autowired private val visits: VisitRepository) {
-
+class VisitRepositoryTest(
+    @param:Autowired private val pets: PetRepository,
+    @param:Autowired private val visits: VisitRepository,
+) {
     @Test
     @Throws(Exception::class)
     fun shouldFindVisitsByPetId() {

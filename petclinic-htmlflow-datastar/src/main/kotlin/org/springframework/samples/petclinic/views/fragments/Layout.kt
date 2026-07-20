@@ -90,7 +90,7 @@ fun layout(content: Div<*>.() -> Unit): HtmlView<Any> =
                 }
                 script {
                     attrType(EnumTypeScriptType.MODULE)
-                    attrSrc("https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.1/bundles/datastar.js")
+                    attrSrc("https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.2/bundles/datastar.js")
                 }
             }
         }

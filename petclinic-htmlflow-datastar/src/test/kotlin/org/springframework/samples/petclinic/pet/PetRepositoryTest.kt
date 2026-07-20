@@ -12,7 +12,10 @@ import java.time.LocalDate
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-class PetRepositoryTest(@param:Autowired private val pets: PetRepository, @param:Autowired private val owners: OwnerRepository) {
+class PetRepositoryTest(
+    @param:Autowired private val pets: PetRepository,
+    @param:Autowired private val owners: OwnerRepository,
+) {
     @Test
     fun shouldFindPetWithCorrectId() {
         val pet7 = this.pets.findById(7)

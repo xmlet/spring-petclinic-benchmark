@@ -13,7 +13,7 @@ import org.xmlet.htmlapifaster.button
 import org.xmlet.htmlapifaster.div
 import org.xmlet.htmlapifaster.form
 import org.xmlet.htmlapifaster.h2
-import org.xmlet.htmlflow.datastar.attributes.dataSignal
+import org.xmlet.htmlflow.datastar.attributes.dataSignals
 
 @Component
 class OwnersCreate {
@@ -33,11 +33,15 @@ class OwnersCreate {
             attrId("add-owner-form")
             attrMethod(EnumMethodType.POST)
             div {
-                val firstName = dataSignal("first-name")
-                val lastName = dataSignal("last-name")
-                val address = dataSignal("address")
-                val city = dataSignal("city")
-                val telephone = dataSignal("telephone")
+                val (firstName, lastName, address, city, telephone) =
+                    dataSignals(
+                        "firstName" to "",
+                        "lastName" to "",
+                        "address" to "",
+                        "city" to "",
+                        "telephone" to "",
+                    )
+
                 attrClass("form-group has-feedback")
                 partialInputField(
                     "First Name",
