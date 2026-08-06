@@ -72,7 +72,7 @@ dependencies {
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
     // HtmlFlow Datastar dependency
-    implementation("com.github.xmlet:htmlflow-datastar:1.0.0")
+    implementation("com.github.xmlet:htmlflow-datastar:1.1.0")
 
     // kotlinx.serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
