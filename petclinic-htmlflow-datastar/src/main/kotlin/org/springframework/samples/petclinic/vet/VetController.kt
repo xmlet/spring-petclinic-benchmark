@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.ResponseBody
  * @author Ken Krebs
  * @author Arjen Poutsma
  * @author Antoine Rey
+ *
+ * @author Leonel Correia
  */
 @Controller
 class VetController(

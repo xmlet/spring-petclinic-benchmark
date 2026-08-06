@@ -32,9 +32,9 @@ internal fun Table<*>.visitsTableBody(
     owner: Owner,
     pet: Pet,
 ) {
-    tbody.of { innerbody ->
+    tbody {
         pet.getVisits().forEach { vs ->
-            innerbody.tr {
+            tr {
                 td { text(vs.date) }
                 td { text(vs.description) }
             }

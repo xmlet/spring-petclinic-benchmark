@@ -52,6 +52,8 @@ import java.net.URI
  * @author Arjen Poutsma
  * @author Michael Isvy
  * @author Antoine Rey
+ *
+ * @author Leonel Correia
  */
 @Controller
 class OwnerController(
@@ -89,17 +91,22 @@ class OwnerController(
                 .build()
         }
 
-    @GetMapping(Routes.OWNERS_FIND_RESULT, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    @GetMapping(Routes.OWNERS_FIND_RESULT)
     fun getSearchOwners(
         @DatastarSignal signal: FindOwnersSignal,
-    ): StreamingResponseBody =
-        StreamingResponseBody { stream ->
-            val response = adapterResponse(stream)
-            val generator = ServerSentEventGenerator(response)
-            val owners = owners.findByLastName(signal.lastName)
-            generator.patchElements(ownersFind.activeSearchOwnerRowsFragment.render(owners))
-            stream.flush()
-        }
+    ): ResponseEntity<StreamingResponseBody> =
+        ResponseEntity
+            .ok()
+            .contentType(MediaType.TEXT_EVENT_STREAM)
+            .body(
+                StreamingResponseBody { stream ->
+                    val response = adapterResponse(stream)
+                    val generator = ServerSentEventGenerator(response)
+                    val owners = owners.findByLastName(signal.lastName)
+                    generator.patchElements(ownersFind.activeSearchOwnerRowsFragment.render(owners))
+                    stream.flush()
+                },
+            )
 
     @GetMapping(Routes.OWNERS)
     fun processFindForm(): ResponseEntity<String> =
@@ -116,83 +123,99 @@ class OwnerController(
         @PathVariable("ownerId") ownerId: Int,
     ): ResponseEntity<String> {
         val owner = this.owners.findById(ownerId)
+        owner.pets.forEach { pet -> pet.visits = visits.findByPetId(pet.id!!).toMutableSet() }
         return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(ownersDetails.view.render(owner))
     }
 
     @GetMapping(Routes.OWNERS_EDIT)
     fun editRow(
         @PathVariable("ownerId") ownerId: Int,
-    ): StreamingResponseBody =
-        StreamingResponseBody { stream ->
-            val response = adapterResponse(stream)
-            val generator = ServerSentEventGenerator(response)
-            val owner = owners.findById(ownerId)
-            generator.patchElements(ownersDetails.editOwnerTableView.render(owner))
-            generator.patchSignals(
-                """
-                {
-                 "firstName": "${owner.firstName}",
-                 "lastName": "${owner.lastName}",
-                 "address": "${owner.address}",
-                 "city": "${owner.city}",
-                 "telephone": "${owner.telephone}"
-                }
-                """.trimIndent(),
+    ): ResponseEntity<StreamingResponseBody> =
+        ResponseEntity
+            .ok()
+            .contentType(MediaType.TEXT_EVENT_STREAM)
+            .body(
+                StreamingResponseBody { stream ->
+                    val response = adapterResponse(stream)
+                    val generator = ServerSentEventGenerator(response)
+                    val owner = owners.findById(ownerId)
+                    generator.patchElements(ownersDetails.editOwnerTableView.render(owner))
+                    generator.patchSignals(
+                        """
+                        {
+                         "firstName": "${owner.firstName}",
+                         "lastName": "${owner.lastName}",
+                         "address": "${owner.address}",
+                         "city": "${owner.city}",
+                         "telephone": "${owner.telephone}"
+                        }
+                        """.trimIndent(),
+                    )
+                    stream.flush()
+                },
             )
-            stream.flush()
-        }
 
-    @PatchMapping(Routes.OWNERS_EDIT, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    @PatchMapping(Routes.OWNERS_EDIT)
     fun patchOwnerEdit(
         @PathVariable("ownerId") ownerId: Int,
         @RequestBody datastarBody: String,
-    ): StreamingResponseBody =
-        StreamingResponseBody { stream ->
-            val response = adapterResponse(stream)
-            val generator = ServerSentEventGenerator(response)
-            val editedOwner = json.decodeFromString<OwnerEditSignal>(datastarBody)
-            if (!editedOwnerIsValid(editedOwner)) {
-                generator.patchElements(
-                    "",
-                    PatchElementsOptions(
-                        "#error",
-                        ElementPatchMode.Remove,
-                    ),
-                )
-                generator.patchElements(
-                    ownersDetails.errorEditOwnerView.render(ERROR_MSG),
-                    PatchElementsOptions(
-                        selector = "#owner-table-body",
-                        ElementPatchMode.Append,
-                    ),
-                )
-                generator.patchSignals("""{"_editing": true}""")
-            } else {
-                val owner = owners.findById(ownerId)
-                owner.firstName = editedOwner.firstName
-                owner.lastName = editedOwner.lastName
-                owner.address = editedOwner.address
-                owner.city = editedOwner.city
-                owner.telephone = editedOwner.telephone
-                owners.save(owner)
-                generator.patchElements(ownersDetails.defaultOwnerTableView.render(owner))
-                generator.patchSignals(resetOwnerSignals())
-            }
-            stream.flush()
-        }
+    ): ResponseEntity<StreamingResponseBody> =
+        ResponseEntity
+            .ok()
+            .contentType(MediaType.TEXT_EVENT_STREAM)
+            .body(
+                StreamingResponseBody { stream ->
+                    val response = adapterResponse(stream)
+                    val generator = ServerSentEventGenerator(response)
+                    val editedOwner = json.decodeFromString<OwnerEditSignal>(datastarBody)
+                    if (!editedOwnerIsValid(editedOwner)) {
+                        generator.patchElements(
+                            "",
+                            PatchElementsOptions(
+                                "#error",
+                                ElementPatchMode.Remove,
+                            ),
+                        )
+                        generator.patchElements(
+                            ownersDetails.errorEditOwnerView.render(ERROR_MSG),
+                            PatchElementsOptions(
+                                selector = "#owner-table-body",
+                                ElementPatchMode.Append,
+                            ),
+                        )
+                        generator.patchSignals("""{"_editing": true}""")
+                    } else {
+                        val owner = owners.findById(ownerId)
+                        owner.firstName = editedOwner.firstName
+                        owner.lastName = editedOwner.lastName
+                        owner.address = editedOwner.address
+                        owner.city = editedOwner.city
+                        owner.telephone = editedOwner.telephone
+                        owners.save(owner)
+                        generator.patchElements(ownersDetails.defaultOwnerTableView.render(owner))
+                        generator.patchSignals(resetOwnerSignals())
+                    }
+                    stream.flush()
+                },
+            )
 
-    @GetMapping(Routes.OWNERS_EDIT_CANCEL, produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    @GetMapping(Routes.OWNERS_EDIT_CANCEL)
     fun cancelEdit(
         @PathVariable("ownerId") ownerId: Int,
-    ): StreamingResponseBody =
-        StreamingResponseBody { stream ->
-            val response = adapterResponse(stream)
-            val generator = ServerSentEventGenerator(response)
-            val owner = owners.findById(ownerId)
-            generator.patchElements(ownersDetails.defaultOwnerTableView.render(owner))
-            generator.patchSignals(resetOwnerSignals())
-            stream.flush()
-        }
+    ): ResponseEntity<StreamingResponseBody> =
+        ResponseEntity
+            .ok()
+            .contentType(MediaType.TEXT_EVENT_STREAM)
+            .body(
+                StreamingResponseBody { stream ->
+                    val response = adapterResponse(stream)
+                    val generator = ServerSentEventGenerator(response)
+                    val owner = owners.findById(ownerId)
+                    generator.patchElements(ownersDetails.defaultOwnerTableView.render(owner))
+                    generator.patchSignals(resetOwnerSignals())
+                    stream.flush()
+                },
+            )
 
     private fun resetOwnerSignals() =
         """
