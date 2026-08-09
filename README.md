@@ -8,6 +8,11 @@ Compares the performance of three web architectural patterns using the [Spring P
 | Petclinic-HtmlFlow-DataStar | 8081 | Hypermedia SSE — DOM patching via DataStar |
 | Petclinic-React | 8082 (backend) / 4444 (frontend) | SPA — REST API + client-side rendering |
 
+## Online Demo
+
+Try the **Petclinic-HtmlFlow-DataStar** implementation online:  
+🔗 https://petclinic-datastar.htmlflow.org/
+
 ## Prerequisites
 
 - Docker Compose v2+
