@@ -10,7 +10,7 @@ Compares the performance of three web architectural patterns using the [Spring P
 
 ## Online Demo
 
-Try the **Petclinic-HtmlFlow-DataStar** implementation online:  
+Try the **Petclinic-HtmlFlow-DataStar** implementation online:
 🔗 https://petclinic-datastar.htmlflow.org/
 
 ## Prerequisites
