@@ -1,9 +1,9 @@
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
-COPY petclinic-react/pom.xml .
-COPY petclinic-react/.mvn .mvn
-COPY petclinic-react/mvnw .
-COPY petclinic-react/src src
+
+COPY petclinic-react/pom.xml petclinic-react/mvnw ./
+COPY petclinic-react/.mvn/ ./.mvn/
+COPY petclinic-react/src/ ./src/
 RUN chmod +x mvnw && ./mvnw package -DskipTests
 
 FROM eclipse-temurin:17-jre

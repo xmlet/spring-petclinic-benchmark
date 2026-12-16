@@ -59,6 +59,41 @@ Each implementation has 2 test types:
       <stringProp name="TestPlan.user_define_classpath"></stringProp>
     </TestPlan>
     <hashTree>
+      <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Count browser HTTP requests" enabled="true">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+        <stringProp name="cacheKey">true</stringProp>
+        <stringProp name="script"><![CDATA[
+import com.googlecode.jmeter.plugins.webdriver.config.WebDriverConfig
+import groovy.json.JsonSlurper
+
+vars.remove('httpRequests')
+def browser = vars.getObject(WebDriverConfig.BROWSER)
+if (browser == null) {
+    return
+}
+
+// Read the log after timing ends; count request starts within this sample.
+def start = prev.startTime / 1000.0
+def end = prev.endTime / 1000.0
+def parser = new JsonSlurper()
+def count = browser.manage().logs().get('performance').count { entry ->
+    def event = parser.parseText(entry.message).message
+    def params = event.params
+    event.method == 'Network.requestWillBeSent' &&
+        params.wallTime >= start && params.wallTime <= end &&
+        (params.request.url ==~ /https?:\/\/.*/)
+}
+vars.put('httpRequests', count.toString())
+
+// Keep a simple tab-separated count file for the workflow summary.
+def countsFile = props.getProperty('REQUEST_COUNTS_FILE')
+def warmup = props.getProperty('WARMUP_LOOPS', '25').toInteger()
+if (countsFile && vars.getIteration() > warmup) {
+    new File(countsFile).append("${prev.sampleLabel}\t${count}\n", 'UTF-8')
+}
+]]></stringProp>
+      </JSR223PostProcessor>
+      <hashTree/>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Petclinic-Thymeleaf (MPA) - WebDriver Create Pet" enabled="true">
         <stringProp name="TestPlan.comments">Create pet: load page, fill form, submit, wait for redirect</stringProp>
         <boolProp name="ThreadGroup.delayedStart">true</boolProp>
@@ -79,14 +114,14 @@ Each implementation has 2 test types:
         </IfController>
         <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
           <boolProp name="WebDriverConfig.headless">true</boolProp>
           <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
           <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
           <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
           <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-          <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+          <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
           <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
           <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
           <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -101,7 +136,7 @@ Each implementation has 2 test types:
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Create Pet" enabled="true">
@@ -182,14 +217,14 @@ if (vars.getIteration() <= warmup) {
         </IfController>
         <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
           <boolProp name="WebDriverConfig.headless">true</boolProp>
           <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
           <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
           <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
           <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-          <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+          <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
           <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
           <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
           <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -204,7 +239,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="Thymeleaf Find Owners" enabled="true">
@@ -286,14 +321,14 @@ if (vars.getIteration() <= warmup) {
                 </IfController>
                 <hashTree>
                 <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-                  <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+                  <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
                 <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
                 <boolProp name="WebDriverConfig.headless">true</boolProp>
                 <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
                 <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
                 <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
                 <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-                <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+                <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
                 <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
                 <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
                 <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -308,7 +343,7 @@ if (vars.getIteration() <= warmup) {
                 <stringProp name="WebDriverConfig.socks_host"></stringProp>
                 <intProp name="WebDriverConfig.socks_port">0</intProp>
                 <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-                <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+                <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
               </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
               <hashTree/>
               <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Create Pet" enabled="true">
@@ -389,14 +424,14 @@ if (vars.getIteration() <= warmup) {
         </IfController>
         <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
           <boolProp name="WebDriverConfig.headless">true</boolProp>
           <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
           <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
           <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
           <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-          <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+          <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
           <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
           <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
           <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -411,7 +446,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="HtmlFlow DataStar Find Owners" enabled="true">
@@ -493,14 +528,14 @@ if (vars.getIteration() <= warmup) {
         </IfController>
         <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
           <boolProp name="WebDriverConfig.headless">true</boolProp>
           <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
           <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
           <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
           <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-          <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+          <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
           <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
           <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
           <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -515,7 +550,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Create Pet" enabled="true">
@@ -596,14 +631,14 @@ if (vars.getIteration() <= warmup) {
         </IfController>
         <hashTree>
         <com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig guiclass="com.googlecode.jmeter.plugins.webdriver.config.gui.ChromeDriverConfigGui" testclass="com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig" testname="Chrome Driver Config" enabled="true">
-          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled</stringProp>
+          <stringProp name="ChromeDriverConfig.additional_args">--no-sandbox --disable-dev-shm-usage --disable-blink-features=AutomationControlled ${__P(CHROME_EXTRA_ARGS,)}</stringProp>
           <stringProp name="WebDriverConfig.driver_path">/usr/bin/chromedriver</stringProp>
           <boolProp name="WebDriverConfig.headless">true</boolProp>
           <boolProp name="WebDriverConfig.acceptinsecurecerts">false</boolProp>
           <boolProp name="WebDriverConfig.reset_per_iteration">false</boolProp>
           <boolProp name="WebDriverConfig.dev_mode">false</boolProp>
           <boolProp name="WebDriverConfig.maximize_browser">false</boolProp>
-          <stringProp name="ChromeDriverConfig.binary_path"></stringProp>
+          <stringProp name="ChromeDriverConfig.binary_path">${__P(CHROME_BINARY,)}</stringProp>
           <stringProp name="WebDriverConfig.proxy_type">SYSTEM</stringProp>
           <stringProp name="WebDriverConfig.proxy_pac_url"></stringProp>
           <stringProp name="WebDriverConfig.http_host"></stringProp>
@@ -618,7 +653,7 @@ if (vars.getIteration() <= warmup) {
           <stringProp name="WebDriverConfig.socks_host"></stringProp>
           <intProp name="WebDriverConfig.socks_port">0</intProp>
           <stringProp name="WebDriverConfig.no_proxy"></stringProp>
-          <stringProp name="WebDriverConfig.custom_capabilites">{}</stringProp>
+          <stringProp name="WebDriverConfig.custom_capabilites">{"goog:loggingPrefs":{"performance":"ALL"}}</stringProp>
         </com.googlecode.jmeter.plugins.webdriver.config.ChromeDriverConfig>
         <hashTree/>
         <com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler guiclass="com.googlecode.jmeter.plugins.webdriver.sampler.gui.WebDriverSamplerGui" testclass="com.googlecode.jmeter.plugins.webdriver.sampler.WebDriverSampler" testname="React Find Owners" enabled="true">

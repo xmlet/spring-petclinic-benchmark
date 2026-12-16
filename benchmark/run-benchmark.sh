@@ -59,7 +59,7 @@ impl_to_services() {
 # Runner
 # ========================================
 run() {
-    TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+    TIMESTAMP="${TIMESTAMP:-$(date +"%Y%m%d_%H%M%S")}"
     export TIMESTAMP
     local -ra selected_impls=("${IMPLS[@]}")
     export IMPLS_STR="${IMPLS[*]}"
@@ -73,7 +73,7 @@ run() {
             docker compose logs $(impl_to_services "$impl") > "$REPORT_DIR/server_logs/${impl}.log" 2>&1 || true
         done
         print_info "Extracting benchmark results..."
-        docker compose cp jmeter:/benchmark/results/report_${TIMESTAMP}/. "$REPORT_DIR/" 2>/dev/null || true
+        docker compose cp "jmeter:/benchmark/results/report_${TIMESTAMP}/." "$REPORT_DIR/"
     }
 
     # Build service list from selected impls
@@ -113,27 +113,36 @@ run() {
             esac
         done
     else
+        mkdir -p results
+        mkdir "$REPORT_DIR"
+
         cleanup() {
             kill $(jobs -p) 2>/dev/null || true
             print_info "Cleaning up Docker containers..."
             docker compose down -v 2>/dev/null || true
         }
         trap cleanup EXIT
-        trap 'save_results; cleanup; exit 0' SIGINT SIGTERM
+        trap 'save_results || true; exit 0' SIGINT SIGTERM
 
         docker compose down -v 2>/dev/null || true
 
         print_info "Starting services for: ${selected_impls[*]}..."
         docker compose up -d "${SERVICES[@]}"
 
-        print_info "Starting jmeter..."
-        docker compose up -d jmeter
+        print_info "Starting JMeter (Ctrl+C to stop)..."
+        local jmeter_status=0
+        docker compose up --exit-code-from jmeter jmeter || jmeter_status=$?
 
-        print_info "Following JMeter output (Ctrl+C to stop)..."
-        docker compose logs -f jmeter || true
-
-        save_results
-        docker compose down -v
+        local copy_status=0
+        save_results || copy_status=$?
+        if [ "$jmeter_status" -ne 0 ]; then
+            print_error "JMeter exited with status $jmeter_status. See $REPORT_DIR for results and logs."
+            return "$jmeter_status"
+        fi
+        if [ "$copy_status" -ne 0 ] || [ ! -s "$REPORT_DIR/report/statistics.json" ] || [ ! -s "$REPORT_DIR/report/index.html" ]; then
+            print_error "Could not collect a complete JMeter report. See $REPORT_DIR for results and logs."
+            return 1
+        fi
 
         print_info "Done. Results in: $REPORT_DIR"
     fi

@@ -20,16 +20,16 @@ wait.until({ d ->
 WDS.browser.findElement(By.xpath("//button[contains(., 'Add New Pet')]")).click()
 wait.until({ d ->
     try {
-        d.findElement(By.cssSelector("#input-name-new")).isDisplayed()
+        d.findElement(By.id("input-nameNew")).isDisplayed()
     } catch (e) { false }
 })
 
 // 3. Fill form
-def nameInput = WDS.browser.findElement(By.cssSelector("#input-name-new"))
+def nameInput = WDS.browser.findElement(By.id("input-nameNew"))
 nameInput.clear()
 nameInput.sendKeys(petName)
 
-def birthDateInput = WDS.browser.findElement(By.cssSelector("#input-birth-date-new"))
+def birthDateInput = WDS.browser.findElement(By.id("input-birthDateNew"))
 birthDateInput.clear()
 birthDateInput.sendKeys('2020-01-15')
 

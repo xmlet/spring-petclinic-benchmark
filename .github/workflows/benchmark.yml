@@ -1,0 +1,62 @@
+name: Petclinic Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      jmeter_toolchain:
+        description: JMeter browser and Selenium toolchain
+        type: choice
+        default: chromium-156
+        options:
+          - chromium-156
+          - chrome-for-testing-159
+      htmlflow_datastar_version:
+        description: 'HtmlFlow Datastar Maven version (blank: repository default)'
+        type: string
+      datastar_sdk_version:
+        description: 'Datastar Kotlin SDK Maven version (blank: repository default)'
+        type: string
+      datastar_version:
+        description: 'Datastar JavaScript release tag, including v (blank: repository default)'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      JMETER_TOOLCHAIN: ${{ inputs.jmeter_toolchain }}
+      HTMLFLOW_DATASTAR_VERSION: ${{ inputs.htmlflow_datastar_version }}
+      DATASTAR_SDK_VERSION: ${{ inputs.datastar_sdk_version }}
+      DATASTAR_VERSION: ${{ inputs.datastar_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images and run benchmark
+        id: benchmark
+        run: |
+          if ! docker compose -f benchmark/docker-compose.yml build; then
+            echo '**Benchmark skipped:** Could not build the Docker images. Check that the selected versions are available and work together. See the build logs.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          timestamp=$(date -u +%Y%m%d_%H%M%S)
+          echo "report_dir=benchmark/results/report_${timestamp}" >> "$GITHUB_OUTPUT"
+          TIMESTAMP="$timestamp" ./benchmark/run-benchmark.sh
+
+      - name: Summarize benchmark
+        if: ${{ !cancelled() && steps.benchmark.outputs.report_dir != '' }}
+        env:
+          REPORT_DIR: ${{ steps.benchmark.outputs.report_dir }}
+          BENCHMARK_OUTCOME: ${{ steps.benchmark.outcome }}
+        run: bash benchmark/ci/report.sh "$REPORT_DIR" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload benchmark report
+        if: ${{ !cancelled() && steps.benchmark.outputs.report_dir != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: petclinic-benchmark-report
+          path: ${{ steps.benchmark.outputs.report_dir }}
