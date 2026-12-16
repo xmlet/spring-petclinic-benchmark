@@ -15,14 +15,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 source "$SCRIPT_DIR/../lib/common.sh"
+if [[ -r /opt/jmeter-toolchain.env ]]; then
+    source /opt/jmeter-toolchain.env
+fi
 
 # ========================================
 # Configuration
 # ========================================
 OWNER_ID=1
 TEST_THREADS=1
-TEST_LOOPS=250
-WARMUP_LOOPS=25
+TEST_LOOPS="${TEST_LOOPS:-250}"
+WARMUP_LOOPS="${WARMUP_LOOPS:-25}"
 OUTPUT_DIR="$(cd "$SCRIPT_DIR/../results" && pwd)"
 
 # ========================================
@@ -33,15 +36,21 @@ if [ -z "$REPORT_DIR" ]; then
     REPORT_DIR="$OUTPUT_DIR/report_${TS}"
 fi
 RESULTS_FILE="$REPORT_DIR/results.jtl"
+REQUEST_COUNTS_FILE="$REPORT_DIR/http-requests.tsv"
 LOG_FILE="$REPORT_DIR/jmeter.log"
 HTML_DIR="$REPORT_DIR/report"
 
 mkdir -p "$REPORT_DIR"
+: > "$REQUEST_COUNTS_FILE"
 
 TOTAL_LOOPS=$((WARMUP_LOOPS + TEST_LOOPS))
 print_info "Running benchmark (${TEST_LOOPS} iterations + ${WARMUP_LOOPS} warmup = ${TOTAL_LOOPS} total)..."
 jmeter -n -t "$SCRIPT_DIR/petclinic_benchmark.jmx" \
     -Jjmeter.reportgenerator.enabled=false \
+    -Jsample_variables=httpRequests \
+    "-JREQUEST_COUNTS_FILE=$REQUEST_COUNTS_FILE" \
+    "-JCHROME_BINARY=${CHROME_BINARY:-}" \
+    "-JCHROME_EXTRA_ARGS=${CHROME_EXTRA_ARGS:-}" \
     -JOWNER_ID=$OWNER_ID \
     -JTEST_THREADS=$TEST_THREADS \
     -JTEST_LOOPS=$TOTAL_LOOPS \

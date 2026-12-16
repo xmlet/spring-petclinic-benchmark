@@ -17,6 +17,16 @@ plugins {
 val boostrapVersion = "5.3.8"
 val fontAwesomeVersion = "4.7.0"
 val webjarsLocatorLiteVersion = "1.1.2"
+val htmlflowDatastarVersion =
+    providers
+        .environmentVariable("HTMLFLOW_DATASTAR_VERSION")
+        .filter { it.isNotBlank() }
+        .getOrElse("1.2.0")
+val datastarSdkVersion =
+    providers
+        .environmentVariable("DATASTAR_SDK_VERSION")
+        .filter { it.isNotBlank() }
+        .getOrElse("1.0.0-RC5")
 
 java {
     toolchain {
@@ -72,13 +82,13 @@ dependencies {
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
     // HtmlFlow Datastar dependency
-    implementation("com.github.xmlet:htmlflow-datastar:1.2.0")
+    implementation("com.github.xmlet:htmlflow-datastar:$htmlflowDatastarVersion")
 
     // kotlinx.serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
 
     // Datastar SDK dependency
-    implementation("dev.data-star.kotlin:kotlin-sdk:1.0.0-RC5")
+    implementation("dev.data-star.kotlin:kotlin-sdk:$datastarSdkVersion")
     testImplementation(kotlin("test"))
 }
 

@@ -1,48 +1,12 @@
 FROM debian:bookworm-slim
 
-ENV JMETER_VERSION=5.6.3
-ENV JMETER_HOME=/opt/apache-jmeter-${JMETER_VERSION}
+ENV JMETER_HOME=/opt/jmeter
 ENV PATH=$JMETER_HOME/bin:$PATH
 
-ARG DEBIAN_SNAPSHOT=20260701T022643Z
-RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
-    && echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/ bookworm main" \
-       > /etc/apt/sources.list \
-    && echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}/ bookworm-security main" \
-       >> /etc/apt/sources.list \
-    && echo 'Acquire::Check-Valid-Until "false";' \
-       > /etc/apt/apt.conf.d/99snapshot \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-       wget ca-certificates \
-       openjdk-17-jre-headless \
-       chromium chromium-driver \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install JMeter, plugin manager, and WebDriver plugin
-RUN wget -q https://dlcdn.apache.org/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz \
-    && tar xzf apache-jmeter-${JMETER_VERSION}.tgz -C /opt \
-    && rm apache-jmeter-${JMETER_VERSION}.tgz \
-    && wget -q https://repo1.maven.org/maven2/kg/apc/jmeter-plugins-manager/1.9/jmeter-plugins-manager-1.9.jar \
-       -O $JMETER_HOME/lib/ext/jmeter-plugins-manager.jar \
-    && wget -q https://repo1.maven.org/maven2/kg/apc/cmdrunner/2.3/cmdrunner-2.3.jar \
-       -O $JMETER_HOME/lib/cmdrunner-2.3.jar \
-    && java -cp $JMETER_HOME/lib/ext/jmeter-plugins-manager.jar:$JMETER_HOME/lib/cmdrunner-2.3.jar \
-       org.jmeterplugins.repository.PluginManagerCMDInstaller \
-    && PluginsManagerCMD.sh install jpgc-webdriver
-
-# Pin Selenium to a matching version with v149.
-ARG SELENIUM_VERSION=4.45.0
-RUN rm -f $JMETER_HOME/lib/selenium-*.jar && \
-    for jar in selenium-api selenium-chrome-driver selenium-chromium-driver \
-               selenium-edge-driver selenium-firefox-driver selenium-ie-driver \
-               selenium-http selenium-json selenium-manager selenium-os \
-               selenium-remote-driver selenium-support; do \
-      wget -q "https://repo1.maven.org/maven2/org/seleniumhq/selenium/${jar}/${SELENIUM_VERSION}/${jar}-${SELENIUM_VERSION}.jar" \
-           -O "$JMETER_HOME/lib/${jar}-${SELENIUM_VERSION}.jar"; \
-    done && \
-    wget -q "https://repo1.maven.org/maven2/org/seleniumhq/selenium/selenium-devtools-v149/${SELENIUM_VERSION}/selenium-devtools-v149-${SELENIUM_VERSION}.jar" \
-         -O "$JMETER_HOME/lib/selenium-devtools-v149-${SELENIUM_VERSION}.jar"
+ARG JMETER_TOOLCHAIN=chromium-156
+COPY benchmark/docker/toolchains/${JMETER_TOOLCHAIN}.env /opt/jmeter-toolchain.env
+COPY benchmark/docker/install-jmeter.sh /tmp/install-jmeter.sh
+RUN sh /tmp/install-jmeter.sh && rm /tmp/install-jmeter.sh
 
 WORKDIR /benchmark
 COPY benchmark/lib/ lib/

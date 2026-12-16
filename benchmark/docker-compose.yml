@@ -9,7 +9,12 @@ services:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.htmlflow-datastar
+      args:
+        HTMLFLOW_DATASTAR_VERSION: ${HTMLFLOW_DATASTAR_VERSION:-}
+        DATASTAR_SDK_VERSION: ${DATASTAR_SDK_VERSION:-}
     network_mode: host
+    environment:
+      DATASTAR_VERSION: ${DATASTAR_VERSION:-}
 
   petclinic-react-backend:
     build:
@@ -29,13 +34,17 @@ services:
     build:
       context: ..
       dockerfile: benchmark/docker/Dockerfiles/Dockerfile.jmeter
+      args:
+        JMETER_TOOLCHAIN: ${JMETER_TOOLCHAIN:-chromium-156}
     network_mode: host
     volumes:
       - jmeter-results:/benchmark/results
     environment:
-      TIMESTAMP: ${TIMESTAMP}
+      TIMESTAMP: ${TIMESTAMP:-}
       IMPLS: ${IMPLS_STR:-thymeleaf htmlflow-datastar react}
-      TESTS: ${TESTS}
+      TESTS: ${TESTS:-}
+      TEST_LOOPS: ${TEST_LOOPS:-250}
+      WARMUP_LOOPS: ${WARMUP_LOOPS:-25}
     restart: "no"
 
 volumes:
