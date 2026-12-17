@@ -1,4 +1,4 @@
-# Use the GHCR copies in CI. Context names match the FROM images in the Dockerfiles.
+# Publish and run the benchmark images from GHCR. Build contexts replace the Dockerfile FROM images.
 x-base-images:
   debian: &debian docker-image://ghcr.io/xmlet/spring-petclinic-benchmark-debian@sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f
   node: &node docker-image://ghcr.io/xmlet/spring-petclinic-benchmark-node@sha256:cacf10e99285cbbc891452e31249c1b5ec3ba225f40028fae946b75aeaf1b66a
@@ -9,25 +9,35 @@ x-base-images:
 
 services:
   petclinic-thymeleaf:
+    image: ghcr.io/xmlet/spring-petclinic-benchmark-thymeleaf:latest
+    pull_policy: never
     build:
       additional_contexts:
         eclipse-temurin:17-jdk: *temurin-17-jdk
         eclipse-temurin:17-jre: *temurin-17-jre
   petclinic-htmlflow-datastar:
+    image: ${BENCHMARK_HTMLFLOW_IMAGE:-ghcr.io/xmlet/spring-petclinic-benchmark-htmlflow-datastar:latest}
+    pull_policy: never
     build:
       additional_contexts:
         eclipse-temurin:21-jdk: *temurin-21-jdk
         eclipse-temurin:21-jre: *temurin-21-jre
   petclinic-react-backend:
+    image: ghcr.io/xmlet/spring-petclinic-benchmark-react-backend:latest
+    pull_policy: never
     build:
       additional_contexts:
         eclipse-temurin:17-jdk: *temurin-17-jdk
         eclipse-temurin:17-jre: *temurin-17-jre
   petclinic-react-frontend:
+    image: ghcr.io/xmlet/spring-petclinic-benchmark-react-frontend:latest
+    pull_policy: never
     build:
       additional_contexts:
         node:20-bookworm: *node
   jmeter:
+    image: ghcr.io/xmlet/spring-petclinic-benchmark-jmeter:${JMETER_TOOLCHAIN:-chromium-156}
+    pull_policy: never
     build:
       additional_contexts:
         debian:bookworm-slim: *debian

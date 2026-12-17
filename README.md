@@ -95,9 +95,15 @@ Both use JMeter 5.6.3, the WebDriver plugin 4.13.0.3, and Plugins Manager 2.0. E
 
 Blank inputs use the repository defaults. React and Thymeleaf use the versions in their build files and lockfiles.
 
-The workflow builds the images with the requested versions and runs the benchmark once. Choose versions that are available and compatible with each other. If an image cannot be built, the workflow reports the build failure and skips the benchmark; see the build logs for details.
+The benchmark pulls the published images for the four services and the selected browser profile. It resolves their tags to digests for the run and includes `image-digests.yml` in the workflow artifact. If you request an HtmlFlow Datastar or Datastar Kotlin SDK Maven version, the workflow builds only the HtmlFlow Datastar image from the selected branch. The Datastar JavaScript input is applied at runtime. Choose versions that are available and compatible with each other.
 
-GitHub Actions pulls the six base images from this repository's GitHub Container Registry packages by digest. Run **Publish Benchmark Base Images** once before the first benchmark, and again after updating the Linux x86-64 digests in [`benchmark/docker-compose.ghcr.yml`](benchmark/docker-compose.ghcr.yml). The publishing workflow copies and verifies the official upstream images using GitHub's built-in token. Local Compose builds continue to use the Dockerfiles' original image tags.
+#### Publishing the images
+
+1. Run **Publish Benchmark Base Images** once, and again whenever you update the base-image digests in [`benchmark/docker-compose.ghcr.yml`](benchmark/docker-compose.ghcr.yml). This copies the official Linux x86-64 base images to GHCR.
+2. Run **Publish Benchmark Images** and tick the finished images you want to rebuild from the selected branch. All four services and both JMeter profiles are selected by default. Each successful push replaces that image's existing tag (`latest` for services, the toolchain name for JMeter). Unselected tags are left alone.
+3. Run **Petclinic Benchmark** after publishing the images you need. Republish affected images when their application code, Dockerfiles, base images, or toolchain files change.
+
+Local Compose builds continue to use the Dockerfiles' original base-image tags.
 
 The timed summary shows the measured run count, median, p95 and p99 task completion time, error rate, and HTTP requests per run for each scenario. It describes the timed steps and links to the [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources) for `ubuntu-latest`. Download the `petclinic-benchmark-report` artifact for the full HTML dashboard (`report/index.html`), raw samples, and logs.
 

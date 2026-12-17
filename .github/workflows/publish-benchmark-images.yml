@@ -1,0 +1,89 @@
+name: Publish Benchmark Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      thymeleaf:
+        description: Build and publish Thymeleaf
+        type: boolean
+        default: true
+      htmlflow_datastar:
+        description: Build and publish HtmlFlow Datastar
+        type: boolean
+        default: true
+      react_backend:
+        description: Build and publish the React backend
+        type: boolean
+        default: true
+      react_frontend:
+        description: Build and publish the React frontend
+        type: boolean
+        default: true
+      jmeter_chromium:
+        description: Build and publish JMeter with Chromium 156
+        type: boolean
+        default: true
+      jmeter_chrome_for_testing:
+        description: Build and publish JMeter with Chrome for Testing 159
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-petclinic-benchmark-images
+  cancel-in-progress: false
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.select.outputs.images }}
+    steps:
+      - name: Select images
+        id: select
+        env:
+          SELECTION: ${{ toJSON(inputs) }}
+        run: |
+          images=$(jq -c '[
+            {service: "petclinic-thymeleaf", selected: .thymeleaf},
+            {service: "petclinic-htmlflow-datastar", selected: .htmlflow_datastar},
+            {service: "petclinic-react-backend", selected: .react_backend},
+            {service: "petclinic-react-frontend", selected: .react_frontend},
+            {service: "jmeter", toolchain: "chromium-156", selected: .jmeter_chromium},
+            {service: "jmeter", toolchain: "chrome-for-testing-159", selected: .jmeter_chrome_for_testing}
+          ] | map(select(.selected) | del(.selected))' <<< "$SELECTION")
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish ${{ matrix.image.service }} ${{ matrix.image.toolchain }}
+    needs: select
+    if: ${{ needs.select.outputs.images != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.select.outputs.images) }}
+    env:
+      COMPOSE_FILE: ${{ github.workspace }}/benchmark/docker-compose.yml:${{ github.workspace }}/benchmark/docker-compose.ghcr.yml
+      SERVICE: ${{ matrix.image.service }}
+      JMETER_TOOLCHAIN: ${{ matrix.image.toolchain }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Sign in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build image
+        run: docker compose build "$SERVICE"
+
+      - name: Publish image to its existing tag
+        run: docker compose push "$SERVICE"

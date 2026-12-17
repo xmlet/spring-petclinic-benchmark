@@ -34,6 +34,7 @@ jobs:
       HTMLFLOW_DATASTAR_VERSION: ${{ inputs.htmlflow_datastar_version }}
       DATASTAR_SDK_VERSION: ${{ inputs.datastar_sdk_version }}
       DATASTAR_VERSION: ${{ inputs.datastar_version }}
+      BENCHMARK_HTMLFLOW_IMAGE: ${{ (inputs.htmlflow_datastar_version != '' || inputs.datastar_sdk_version != '') && 'petclinic-benchmark-htmlflow-datastar:custom' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,12 +43,28 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
         run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
-      - name: Build Docker images
+      - name: Pull published benchmark images
+        id: pull
+        shell: bash
         run: |
-          if ! docker compose build; then
-            echo '**Benchmark skipped:** Could not build the Docker images. See the build logs for details.' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
+          services=(petclinic-thymeleaf petclinic-react-backend petclinic-react-frontend jmeter)
+          if [[ -z "$BENCHMARK_HTMLFLOW_IMAGE" ]]; then
+            services+=(petclinic-htmlflow-datastar)
           fi
+
+          image_lock="$RUNNER_TEMP/benchmark-images.yml"
+          docker compose config --lock-image-digests --output "$image_lock" "${services[@]}"
+          COMPOSE_FILE="$COMPOSE_FILE:$image_lock" docker compose pull --policy always "${services[@]}"
+          echo "COMPOSE_FILE=$COMPOSE_FILE:$image_lock" >> "$GITHUB_ENV"
+
+      - name: Build custom HtmlFlow Datastar image
+        id: custom_build
+        if: ${{ env.BENCHMARK_HTMLFLOW_IMAGE != '' }}
+        run: docker compose build petclinic-htmlflow-datastar
+
+      - name: Report image preparation failure
+        if: ${{ failure() && (steps.pull.outcome == 'failure' || steps.custom_build.outcome == 'failure') }}
+        run: echo '**Benchmark skipped:** Could not pull or build the required images. See the workflow logs for details.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run benchmark
         id: benchmark
@@ -61,7 +78,10 @@ jobs:
         env:
           REPORT_DIR: ${{ steps.benchmark.outputs.report_dir }}
           BENCHMARK_OUTCOME: ${{ steps.benchmark.outcome }}
-        run: bash benchmark/ci/report.sh "$REPORT_DIR" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          mkdir -p "$REPORT_DIR"
+          cp "$RUNNER_TEMP/benchmark-images.yml" "$REPORT_DIR/image-digests.yml"
+          bash benchmark/ci/report.sh "$REPORT_DIR" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload benchmark report
         if: ${{ !cancelled() && steps.benchmark.outputs.report_dir != '' }}
