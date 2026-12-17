@@ -42,14 +42,16 @@ jobs:
           GHCR_TOKEN: ${{ github.token }}
         run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
-      - name: Build images and run benchmark
-        id: benchmark
+      - name: Build Docker images
         run: |
           if ! docker compose build; then
             echo '**Benchmark skipped:** Could not build the Docker images. See the build logs for details.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
+      - name: Run benchmark
+        id: benchmark
+        run: |
           timestamp=$(date -u +%Y%m%d_%H%M%S)
           echo "report_dir=benchmark/results/report_${timestamp}" >> "$GITHUB_OUTPUT"
           TIMESTAMP="$timestamp" ./benchmark/run-benchmark.sh
