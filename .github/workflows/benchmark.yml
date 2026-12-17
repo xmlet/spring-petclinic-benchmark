@@ -22,12 +22,14 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
+      COMPOSE_FILE: ${{ github.workspace }}/benchmark/docker-compose.yml:${{ github.workspace }}/benchmark/docker-compose.ghcr.yml
       JMETER_TOOLCHAIN: ${{ inputs.jmeter_toolchain }}
       HTMLFLOW_DATASTAR_VERSION: ${{ inputs.htmlflow_datastar_version }}
       DATASTAR_SDK_VERSION: ${{ inputs.datastar_sdk_version }}
@@ -35,11 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Sign in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
       - name: Build images and run benchmark
         id: benchmark
         run: |
-          if ! docker compose -f benchmark/docker-compose.yml build; then
-            echo '**Benchmark skipped:** Could not build the Docker images. Check that the selected versions are available and work together. See the build logs.' >> "$GITHUB_STEP_SUMMARY"
+          if ! docker compose build; then
+            echo '**Benchmark skipped:** Could not build the Docker images. See the build logs for details.' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 

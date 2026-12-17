@@ -97,6 +97,8 @@ Blank inputs use the repository defaults. React and Thymeleaf use the versions i
 
 The workflow builds the images with the requested versions and runs the benchmark once. Choose versions that are available and compatible with each other. If an image cannot be built, the workflow reports the build failure and skips the benchmark; see the build logs for details.
 
+GitHub Actions pulls the six base images from this repository's GitHub Container Registry packages by digest. Run **Publish Benchmark Base Images** once before the first benchmark, and again after updating the Linux x86-64 digests in [`benchmark/docker-compose.ghcr.yml`](benchmark/docker-compose.ghcr.yml). The publishing workflow copies and verifies the official upstream images using GitHub's built-in token. Local Compose builds continue to use the Dockerfiles' original image tags.
+
 The timed summary shows the measured run count, median, p95 and p99 task completion time, error rate, and HTTP requests per run for each scenario. It describes the timed steps and links to the [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources) for `ubuntu-latest`. Download the `petclinic-benchmark-report` artifact for the full HTML dashboard (`report/index.html`), raw samples, and logs.
 
 ## Results
