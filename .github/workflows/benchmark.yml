@@ -32,7 +32,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     env:
       COMPOSE_FILE: ${{ github.workspace }}/benchmark/docker-compose.yml:${{ github.workspace }}/benchmark/docker-compose.ghcr.yml
       JMETER_TOOLCHAIN: ${{ inputs.jmeter_toolchain }}
@@ -59,7 +59,7 @@ jobs:
 
           image_lock="$RUNNER_TEMP/benchmark-images.yml"
           docker compose config --lock-image-digests --output "$image_lock" "${services[@]}"
-          COMPOSE_FILE="$COMPOSE_FILE:$image_lock" docker compose pull --policy always "${services[@]}"
+            COMPOSE_FILE="$COMPOSE_FILE:$image_lock" docker compose pull --policy always "${services[@]}"
           echo "COMPOSE_FILE=$COMPOSE_FILE:$image_lock" >> "$GITHUB_ENV"
 
       - name: Build custom HtmlFlow Datastar image
@@ -75,6 +75,7 @@ jobs:
         id: benchmark
         env:
           TEST_LOOPS: ${{ inputs.measured_runs }}
+          WARMUP_LOOPS: '5'
         run: |
           if [[ ! "$TEST_LOOPS" =~ ^[1-9][0-9]*$ ]]; then
             echo '::error::measured_runs must be a positive whole number.'

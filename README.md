@@ -78,7 +78,7 @@ Edit variables in `benchmark/jmeter/run-jmeter.sh`:
 
 ### GitHub Actions
 
-Run **Actions → Petclinic Benchmark → Run workflow** to benchmark all three implementations with both test types. Set **`measured_runs`** to the number of measured iterations per scenario (default: 100). Each scenario still runs 25 warm-ups with one browser session at a time. Choose a JMeter toolchain from the dropdown:
+Run **Actions → Petclinic Benchmark → Run workflow** to benchmark all three implementations with both test types. Set **`measured_runs`** to the number of measured iterations per scenario (default: 100). On GitHub Actions, each scenario runs 5 warm-ups with one browser session at a time. Choose a JMeter toolchain from the dropdown:
 
 | Toolchain | Browser and ChromeDriver | Selenium |
 |---|---|---|
