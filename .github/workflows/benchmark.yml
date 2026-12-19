@@ -3,6 +3,11 @@ name: Petclinic Benchmark
 on:
   workflow_dispatch:
     inputs:
+      measured_runs:
+        description: Number of measured runs per scenario
+        type: number
+        required: true
+        default: 100
       jmeter_toolchain:
         description: JMeter browser and Selenium toolchain
         type: choice
@@ -27,7 +32,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       COMPOSE_FILE: ${{ github.workspace }}/benchmark/docker-compose.yml:${{ github.workspace }}/benchmark/docker-compose.ghcr.yml
       JMETER_TOOLCHAIN: ${{ inputs.jmeter_toolchain }}
@@ -68,7 +73,14 @@ jobs:
 
       - name: Run benchmark
         id: benchmark
+        env:
+          TEST_LOOPS: ${{ inputs.measured_runs }}
         run: |
+          if [[ ! "$TEST_LOOPS" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::measured_runs must be a positive whole number.'
+            exit 1
+          fi
+
           timestamp=$(date -u +%Y%m%d_%H%M%S)
           echo "report_dir=benchmark/results/report_${timestamp}" >> "$GITHUB_OUTPUT"
           TIMESTAMP="$timestamp" ./benchmark/run-benchmark.sh

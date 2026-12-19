@@ -86,4 +86,12 @@ jobs:
         run: docker compose build "$SERVICE"
 
       - name: Publish image to its existing tag
-        run: docker compose push "$SERVICE"
+        run: |
+          for delay in 5 15; do
+            if docker compose push "$SERVICE"; then
+              exit 0
+            fi
+            echo "Image push failed; retrying in ${delay}s."
+            sleep "$delay"
+          done
+          docker compose push "$SERVICE"
