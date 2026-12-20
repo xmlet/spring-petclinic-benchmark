@@ -7,20 +7,6 @@ statistics="$report_dir/report/statistics.json"
 request_counts="$report_dir/http-requests.tsv"
 
 printf '## Petclinic Benchmark\n\n'
-if [[ "${BENCHMARK_OUTCOME:-}" == failure ]]; then
-    printf '**Benchmark failed:** Check that the selected versions work together and see the benchmark logs.\n\n'
-fi
-printf 'Runner: [GitHub-hosted `ubuntu-latest` specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources).\n\n'
-
-cat <<EOF
-### Requested dependency versions
-
-- JMeter toolchain: ${JMETER_TOOLCHAIN:-chromium-156}
-- HtmlFlow Datastar: ${HTMLFLOW_DATASTAR_VERSION:-repository default}
-- Datastar Kotlin SDK: ${DATASTAR_SDK_VERSION:-repository default}
-- Datastar JavaScript: ${DATASTAR_VERSION:-repository default}
-
-EOF
 
 if [[ ! -s "$statistics" ]]; then
     printf 'No JMeter statistics were generated. See the benchmark logs.\n'
@@ -93,5 +79,5 @@ JMeter starts timing before the task script and stops after the final check and 
 | HtmlFlow Datastar | Owner details → open and submit the pet form → new pet appears in the patched DOM | Owners page with an empty table → dispatch one `es` input event → both matching owners appear in the patched table |
 | React | Owner details → open and submit the pet form → new pet appears in the client-rendered owner view | Owners list page → type `es` into the filter → both matching owners appear in the client-rendered table |
 
-The full JMeter dashboard and logs are in the `petclinic-benchmark-report` artifact.
+Open `report/index.html` in the results directory for the full JMeter dashboard.
 EOF

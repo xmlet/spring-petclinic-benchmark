@@ -67,7 +67,7 @@ Each JMeter thread group runs `WARMUP_LOOPS` + `TEST_LOOPS` iterations. Warmup i
 
 ### Configuration
 
-Edit variables in `benchmark/jmeter/run-jmeter.sh`:
+Set `TEST_LOOPS` and `WARMUP_LOOPS` in the environment to override the local defaults. The thread count and owner ID are set in `benchmark/jmeter/run-jmeter.sh`.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -76,36 +76,26 @@ Edit variables in `benchmark/jmeter/run-jmeter.sh`:
 | `WARMUP_LOOPS` | 25 | Warm-up iterations (discarded) |
 | `OWNER_ID` | 1 | Pet owner used in the test |
 
-### GitHub Actions
+#### Browser profiles
 
-Run **Actions → Petclinic Benchmark → Run workflow** to benchmark all three implementations with both test types. Set **`measured_runs`** to the number of measured iterations per scenario (default: 100). On GitHub Actions, each scenario runs 5 warm-ups with one browser session at a time. Choose a JMeter toolchain from the dropdown:
+Set `JMETER_TOOLCHAIN` before building the JMeter image to choose a browser profile:
 
 | Toolchain | Browser and ChromeDriver | Selenium |
 |---|---|---|
 | `chromium-156` (default) | Debian Chromium 156.0.8078.149 | 4.54.0 |
 | `chrome-for-testing-159` | Chrome for Testing 159.0.8154.107 | 4.55.0 |
 
-Both use JMeter 5.6.3, the WebDriver plugin 4.13.0.3, and Plugins Manager 2.0. Each set is pinned in its own file under `benchmark/docker/toolchains/`. The remaining version inputs are optional:
+Both use JMeter 5.6.3, the WebDriver plugin 4.13.0.3, and Plugins Manager 2.0. Each set is pinned in its own file under `benchmark/docker/toolchains/`.
 
-| Input | Dependency |
+#### Dependency versions
+
+| Environment variable | Dependency |
 |---|---|
-| `htmlflow_datastar_version` | HtmlFlow Datastar Maven artifact, which brings in the matching HtmlFlow and HtmlFlow Kotlin versions |
-| `datastar_sdk_version` | Datastar Kotlin SDK Maven artifact |
-| `datastar_version` | Datastar JavaScript Git tag, including the `v` prefix (e.g. `v1.0.2`) |
+| `HTMLFLOW_DATASTAR_VERSION` | HtmlFlow Datastar Maven artifact, which brings in the matching HtmlFlow and HtmlFlow Kotlin versions |
+| `DATASTAR_SDK_VERSION` | Datastar Kotlin SDK Maven artifact |
+| `DATASTAR_VERSION` | Datastar JavaScript Git tag, including the `v` prefix (e.g. `v1.0.2`) |
 
-Blank inputs use the repository defaults. React and Thymeleaf use the versions in their build files and lockfiles.
-
-The benchmark pulls the published images for the four services and the selected browser profile. It resolves their tags to digests for the run and includes `image-digests.yml` in the workflow artifact. If you request an HtmlFlow Datastar or Datastar Kotlin SDK Maven version, the workflow builds only the HtmlFlow Datastar image from the selected branch. The Datastar JavaScript input is applied at runtime. Choose versions that are available and compatible with each other.
-
-#### Publishing the images
-
-1. Run **Publish Benchmark Base Images** once, and again whenever you update the base-image digests in [`benchmark/docker-compose.ghcr.yml`](benchmark/docker-compose.ghcr.yml). This copies the official Linux x86-64 base images to GHCR.
-2. Run **Publish Benchmark Images** and tick the finished images you want to rebuild from the selected branch. All four services and both JMeter profiles are selected by default. Each successful push replaces that image's existing tag (`latest` for services, the toolchain name for JMeter). Unselected tags are left alone.
-3. Run **Petclinic Benchmark** after publishing the images you need. Republish affected images when their application code, Dockerfiles, base images, or toolchain files change.
-
-Local Compose builds continue to use the Dockerfiles' original base-image tags.
-
-The timed summary shows the measured run count, median, p95 and p99 task completion time, error rate, and HTTP requests per run for each scenario. It describes the timed steps and links to the [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources) for `ubuntu-latest`. Download the `petclinic-benchmark-report` artifact for the full HTML dashboard (`report/index.html`), raw samples, and logs.
+These overrides are optional. Set the Maven versions before running `docker compose build petclinic-htmlflow-datastar` from the `benchmark` directory. The JavaScript version is applied at runtime.
 
 ## Results
 
@@ -117,8 +107,14 @@ Results are saved to `benchmark/results/report_YYYYMMDD_HHMMSS/`:
 | `http-requests.tsv` | Scenario name and HTTP(S) request count for each timed run |
 | `jmeter.log` | JMeter output (test + warmup) |
 | `report/index.html` | JMeter HTML dashboard |
-| `report/statistics.json` | JMeter statistics used in the GitHub Actions summary |
+| `report/statistics.json` | Machine-readable JMeter statistics |
 | `server_logs/*.log` | `docker compose logs` per service |
+
+To print a Markdown summary with task completion time, error rates, and HTTP requests per run, use `jq` and run this from the repository root with your results directory:
+
+```bash
+bash benchmark/report.sh benchmark/results/report_YYYYMMDD_HHMMSS
+```
 
 ## Docker Architecture
 
