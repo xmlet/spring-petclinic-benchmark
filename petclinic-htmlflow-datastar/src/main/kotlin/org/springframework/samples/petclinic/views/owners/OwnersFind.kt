@@ -26,7 +26,6 @@ import org.xmlet.htmlflow.datastar.attributes.dataBind
 import org.xmlet.htmlflow.datastar.attributes.dataOn
 import org.xmlet.htmlflow.datastar.events.Input
 import kotlin.collections.forEach
-import kotlin.time.Duration.Companion.milliseconds
 
 @Component
 class OwnersFind {
@@ -58,7 +57,6 @@ class OwnersFind {
             dataBind("lastName")
             dataOn(Input) {
                 get(Routes.OWNERS_FIND_RESULT)
-                modifiers { debounce(200.milliseconds) }
             }
         }
     }

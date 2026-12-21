@@ -228,7 +228,7 @@ class OwnerControllerTest {
                 content()
                     .string(
                         containsString(
-                            "<input class=\"fom\" type=\"text\" name=\"lastName\" placeholder=\"Find Owners\" data-bind=\"lastName\" data-on:input__debounce.200ms=\"@get('/owners/find/result')\">",
+                            "<input class=\"fom\" type=\"text\" name=\"lastName\" placeholder=\"Find Owners\" data-bind=\"lastName\" data-on:input=\"@get('/owners/find/result')\">",
                         ),
                     ),
             ).andExpect(content().string(containsString("<table id=\"owners\" class=\"table table-striped\">")))
