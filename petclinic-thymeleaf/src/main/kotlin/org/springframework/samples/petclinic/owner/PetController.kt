@@ -19,7 +19,6 @@ package org.springframework.samples.petclinic.owner
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.ui.set
-import org.springframework.util.StringUtils
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.WebDataBinder
 import org.springframework.web.bind.annotation.*
@@ -63,18 +62,10 @@ class PetController(val pets: PetRepository, val owners: OwnerRepository) {
     }
 
     @PostMapping("/pets/new")
-    fun processCreationForm(owner: Owner, @Valid pet: Pet, result: BindingResult, model: Model): String {
-        if (StringUtils.hasLength(pet.name) && pet.isNew && owner.getPet(pet.name!!, true) != null) {
-            result.rejectValue("name", "duplicate", "already exists")
-        }
+    fun processCreationForm(owner: Owner, pet: Pet): String {
         owner.addPet(pet)
-        return if (result.hasErrors()) {
-            model["pet"] = pet
-            VIEWS_PETS_CREATE_OR_UPDATE_FORM
-        } else {
-            this.pets.save(pet)
-            "redirect:/owners/{ownerId}"
-        }
+        this.pets.save(pet)
+        return "redirect:/owners/{ownerId}"
     }
 
     @GetMapping("/pets/{petId}/edit")
