@@ -109,8 +109,10 @@ class OwnerController(
             )
 
     @GetMapping(Routes.OWNERS)
-    fun processFindForm(): ResponseEntity<String> =
-        ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(ownersFind.view.render(emptyList<Owner>()))
+    fun processFindForm(): ResponseEntity<String> {
+        val owners = owners.findByLastName("")
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(ownersFind.view.render(owners))
+    }
 
     /**
      * Custom handler for displaying an owner.
