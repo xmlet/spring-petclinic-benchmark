@@ -19,11 +19,8 @@ const getFilterFromLocation = (location) => {
   return location.query ? (location.query as any).lastName : null;
 };
 
-const DEBOUNCE_MS = 200;
-
 export default class FindOwnersPage extends React.Component<IFindOwnersPageProps, IFindOwnersPageState> {
   context: IRouterContext;
-  debounceTimer: number | null = null;
   abortController: AbortController | null = null;
 
   static contextTypes = {
@@ -57,10 +54,6 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
   }
 
   componentWillUnmount() {
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-    }
-
     if (this.abortController) {
       this.abortController.abort();
     }
@@ -72,20 +65,12 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
     // Update the textbox immediately
     this.setState({ filter });
 
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-    }
-
-    this.debounceTimer = window.setTimeout(() => {
-      this.debounceTimer = null;
-
-      this.context.router.replace({
-        pathname: '/owners/list',
-        query: {
-          lastName: filter || ''
-        }
-      });
-    }, DEBOUNCE_MS);
+    this.context.router.replace({
+      pathname: '/owners/list',
+      query: {
+        lastName: filter || ''
+      }
+    });
   }
 
   fetchData(filter: string) {

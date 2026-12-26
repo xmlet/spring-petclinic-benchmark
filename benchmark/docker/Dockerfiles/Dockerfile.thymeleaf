@@ -1,11 +1,8 @@
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
-COPY petclinic-thymeleaf/gradlew ./
-COPY petclinic-thymeleaf/gradle ./gradle/
-COPY petclinic-thymeleaf/build.gradle.kts petclinic-thymeleaf/settings.gradle.kts ./
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon
-COPY petclinic-thymeleaf/ .
-RUN ./gradlew bootJar --no-daemon
+
+COPY petclinic-thymeleaf/ ./
+RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app

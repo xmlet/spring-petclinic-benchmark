@@ -67,7 +67,7 @@ Each JMeter thread group runs `WARMUP_LOOPS` + `TEST_LOOPS` iterations. Warmup i
 
 ### Configuration
 
-Edit variables in `benchmark/jmeter/run-jmeter.sh`:
+Set `TEST_LOOPS` and `WARMUP_LOOPS` in the environment to override the local defaults. The thread count and owner ID are set in `benchmark/jmeter/run-jmeter.sh`.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -76,16 +76,45 @@ Edit variables in `benchmark/jmeter/run-jmeter.sh`:
 | `WARMUP_LOOPS` | 25 | Warm-up iterations (discarded) |
 | `OWNER_ID` | 1 | Pet owner used in the test |
 
+#### Browser profiles
+
+Set `JMETER_TOOLCHAIN` before building the JMeter image to choose a browser profile:
+
+| Toolchain | Browser and ChromeDriver | Selenium |
+|---|---|---|
+| `chromium-156` (default) | Debian Chromium 156.0.8078.149 | 4.54.0 |
+| `chrome-for-testing-159` | Chrome for Testing 159.0.8154.107 | 4.55.0 |
+
+Both use JMeter 5.6.3, the WebDriver plugin 4.13.0.3, and Plugins Manager 2.0. Each set is pinned in its own file under `benchmark/docker/toolchains/`.
+
+#### Dependency versions
+
+| Environment variable | Dependency |
+|---|---|
+| `HTMLFLOW_DATASTAR_VERSION` | HtmlFlow Datastar Maven artifact, which brings in the matching HtmlFlow and HtmlFlow Kotlin versions |
+| `DATASTAR_SDK_VERSION` | Datastar Kotlin SDK Maven artifact |
+| `DATASTAR_VERSION` | Datastar JavaScript Git tag, including the `v` prefix (e.g. `v1.0.2`) |
+
+These overrides are optional. Set the Maven versions before running `docker compose build petclinic-htmlflow-datastar` from the `benchmark` directory. The JavaScript version is applied at runtime.
+
 ## Results
 
 Results are saved to `benchmark/results/report_YYYYMMDD_HHMMSS/`:
 
 | File | Description |
 |---|---|
-| `results.jtl` | Raw JMeter sample results |
+| `results.jtl` | Raw JMeter sample results, including the number of HTTP(S) request starts in each timed run |
+| `http-requests.tsv` | Scenario name and HTTP(S) request count for each timed run |
 | `jmeter.log` | JMeter output (test + warmup) |
 | `report/index.html` | JMeter HTML dashboard |
+| `report/statistics.json` | Machine-readable JMeter statistics |
 | `server_logs/*.log` | `docker compose logs` per service |
+
+To print a Markdown summary with task completion time, error rates, and HTTP requests per run, use `jq` and run this from the repository root with your results directory:
+
+```bash
+bash benchmark/report.sh benchmark/results/report_YYYYMMDD_HHMMSS
+```
 
 ## Docker Architecture
 
@@ -97,9 +126,17 @@ All services use `network_mode: "host"` — containers share the host network. T
 | `petclinic-htmlflow-datastar` | `eclipse-temurin:21-jre` | Gradle bootJar (JDK 21 multi-stage) | 8081 |
 | `petclinic-react-backend` | `eclipse-temurin:17-jre` | Maven package (JDK 17 multi-stage) | 8082 |
 | `petclinic-react-frontend` | `node:20-bookworm` | npm ci | 4444 |
-| `jmeter` | `debian:bookworm-slim` | JMeter 5.6.3 + WebDriver plugin + Selenium 4.45.0 | — |
+| `jmeter` | `debian:bookworm-slim` | Pinned JMeter, WebDriver, Selenium, and Chromium toolchain | — |
 
 ### JMeter Container
+
+To switch toolchains locally, build the selected JMeter image before running the benchmark:
+
+```bash
+cd benchmark
+JMETER_TOOLCHAIN=chrome-for-testing-159 docker compose build jmeter
+JMETER_TOOLCHAIN=chrome-for-testing-159 ./run-benchmark.sh
+```
 
 The JMeter container entrypoint (`entrypoint-jmeter.sh`) waits for all selected services to be reachable (via `/dev/tcp` health checks in the entrypoint itself), then delegates to `jmeter/run-jmeter.sh`. The test plan (`petclinic_benchmark.jmx`) contains separate thread groups per implementation and test type, gated by `IfController` conditions based on the `IMPLS` and `TESTS` JMeter properties.
 

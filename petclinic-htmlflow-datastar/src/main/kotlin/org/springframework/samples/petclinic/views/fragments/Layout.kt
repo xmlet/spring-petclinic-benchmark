@@ -17,6 +17,8 @@ import org.xmlet.htmlapifaster.nav
 import org.xmlet.htmlapifaster.script
 import org.xmlet.htmlapifaster.title
 
+private val datastarVersion = System.getenv("DATASTAR_VERSION")?.takeIf { it.isNotBlank() } ?: "v1.0.2"
+
 fun layout(content: Div<*>.() -> Unit): HtmlView<Any> =
     view<Any> {
         html {
@@ -90,7 +92,7 @@ fun layout(content: Div<*>.() -> Unit): HtmlView<Any> =
                 }
                 script {
                     attrType(EnumTypeScriptType.MODULE)
-                    attrSrc("https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.2/bundles/datastar.js")
+                    attrSrc("https://cdn.jsdelivr.net/gh/starfederation/datastar@$datastarVersion/bundles/datastar.js")
                 }
             }
         }

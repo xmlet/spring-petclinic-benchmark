@@ -1,11 +1,11 @@
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY petclinic-htmlflow-datastar/gradlew ./
-COPY petclinic-htmlflow-datastar/gradle ./gradle/
-COPY petclinic-htmlflow-datastar/build.gradle.kts petclinic-htmlflow-datastar/settings.gradle.kts ./
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon
-COPY petclinic-htmlflow-datastar/ .
-RUN ./gradlew bootJar --no-daemon
+
+ARG HTMLFLOW_DATASTAR_VERSION
+ARG DATASTAR_SDK_VERSION
+
+COPY petclinic-htmlflow-datastar/ ./
+RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
