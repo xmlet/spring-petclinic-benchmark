@@ -105,6 +105,7 @@ Results are saved to `benchmark/results/report_YYYYMMDD_HHMMSS/`:
 |---|---|
 | `results.jtl` | Raw JMeter sample results, including the number of HTTP(S) request starts in each timed run |
 | `http-requests.tsv` | Scenario name and HTTP(S) request count for each timed run |
+| `http-request-details.tsv` | One row per browser-observed request start, with scenario, measured run, application/asset category, URL, delivery, and HTTP status when available |
 | `jmeter.log` | JMeter output (test + warmup) |
 | `report/index.html` | JMeter HTML dashboard |
 | `report/statistics.json` | Machine-readable JMeter statistics |

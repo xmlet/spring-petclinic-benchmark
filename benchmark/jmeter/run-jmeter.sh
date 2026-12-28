@@ -37,11 +37,13 @@ if [ -z "$REPORT_DIR" ]; then
 fi
 RESULTS_FILE="$REPORT_DIR/results.jtl"
 REQUEST_COUNTS_FILE="$REPORT_DIR/http-requests.tsv"
+REQUEST_DETAILS_FILE="$REPORT_DIR/http-request-details.tsv"
 LOG_FILE="$REPORT_DIR/jmeter.log"
 HTML_DIR="$REPORT_DIR/report"
 
 mkdir -p "$REPORT_DIR"
 : > "$REQUEST_COUNTS_FILE"
+printf 'scenario\trun\tcategory\tresource_type\tmethod\turl\tdelivery\tstatus\n' > "$REQUEST_DETAILS_FILE"
 
 TOTAL_LOOPS=$((WARMUP_LOOPS + TEST_LOOPS))
 print_info "Running benchmark (${TEST_LOOPS} iterations + ${WARMUP_LOOPS} warmup = ${TOTAL_LOOPS} total)..."
@@ -49,6 +51,7 @@ jmeter -n -t "$SCRIPT_DIR/petclinic_benchmark.jmx" \
     -Jjmeter.reportgenerator.enabled=false \
     -Jsample_variables=httpRequests \
     "-JREQUEST_COUNTS_FILE=$REQUEST_COUNTS_FILE" \
+    "-JREQUEST_DETAILS_FILE=$REQUEST_DETAILS_FILE" \
     "-JCHROME_BINARY=${CHROME_BINARY:-}" \
     "-JCHROME_EXTRA_ARGS=${CHROME_EXTRA_ARGS:-}" \
     -JOWNER_ID=$OWNER_ID \
