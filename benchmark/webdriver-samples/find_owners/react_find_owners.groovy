@@ -1,5 +1,4 @@
 import org.openqa.selenium.By
-import org.openqa.selenium.support.ui.Select
 import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 
@@ -14,12 +13,12 @@ wait.until({ d ->
     } catch (e) { false }
 })
 
-// 2. fill input with "es"
+// 2. Focus the field and insert the complete query in one input event.
 def filterInput = WDS.browser.findElement(By.cssSelector("input[name='filter']"))
-filterInput.clear()
-filterInput.sendKeys("es")
+filterInput.click()
+WDS.browser.executeCdpCommand('Input.insertText', [text: 'es'])
 
-// 4. verify table size is 2
+// 3. verify table size is 2
 wait.until({ d ->
     try {
         def rows = d.findElements(By.cssSelector("table.table-striped tbody tr"))
@@ -27,7 +26,7 @@ wait.until({ d ->
     } catch (e) { false }
 })
 
-// 5. verify names are: Maria Escobito and Carlos Estaban
+// 4. verify names are: Maria Escobito and Carlos Estaban
 def rows = WDS.browser.findElements(By.cssSelector("table.table-striped tbody tr"))
 def names = rows.collect { row ->
     row.findElement(By.xpath(".//td[1]/a")).getText()
