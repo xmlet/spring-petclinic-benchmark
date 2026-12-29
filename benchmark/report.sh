@@ -76,8 +76,8 @@ JMeter starts timing before the task script and stops after the final check and 
 | Implementation | Create Pet: first page → final check | Find Owners: first page → final check |
 | --- | --- | --- |
 | Thymeleaf | Owner details → open and submit the pet form → new pet appears after the redirect | Find Owners page → type `es` and submit → both matching owners appear after navigation |
-| HtmlFlow Datastar | Owner details → open and submit the pet form → new pet appears in the patched DOM | Owners page with an empty table → dispatch one `es` input event → both matching owners appear in the patched table |
-| React | Owner details → open and submit the pet form → new pet appears in the client-rendered owner view | Owners list page → type `es` into the filter → both matching owners appear in the client-rendered table |
+| HtmlFlow Datastar | Owner details → open and submit the pet form → new pet appears in the patched DOM | Owners page → focus the field and insert `es` in one input event → both matching owners appear in the patched table |
+| React | Owner details → open and submit the pet form → new pet appears in the client-rendered owner view | Owners list page → focus the field and insert `es` in one input event → both matching owners appear in the client-rendered table |
 
 Open `report/index.html` in the results directory for the full JMeter dashboard.
 EOF
